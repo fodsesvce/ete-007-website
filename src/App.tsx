@@ -1,0 +1,220 @@
+﻿
+import { useEffect, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
+  Menu,
+  X,
+  ChevronRight,
+} from 'lucide-react'
+
+import AboutSection from './components/about/AboutSection'
+import TimelineSection from './components/timeline/TimelineSection'
+import TracksSection from './components/tracks/TracksSection'
+import GallerySection from './components/gallery/GallerySection'
+import ContactSection from './components/contact/ContactSection'
+import FaqSection from './components/faq/FaqSection'
+
+
+import './App.css'
+
+const navigation = [
+  'ABOUT',
+  'TIMELINE',
+  'TRACKS',
+  'GALLERY',
+  'FAQ',
+  'CONTACT',
+]
+
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  // Restore direct section links after React has mounted the target elements.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (!navigation.some(item => item.toLowerCase() === id)) return
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  // Navigate to a website section.
+  const scrollToSection = (section: string) => {
+    document.getElementById(section.toLowerCase())?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'start',
+    })
+
+    setMenuOpen(false)
+  }
+
+  return (
+    <>
+      <main className="ete-site">
+
+        {/* =========================================
+            GLOBAL NAVIGATION
+        ========================================= */}
+
+        <header className="navbar">
+
+          <a
+            className="brand"
+            href="#home"
+            aria-label="ETE 007 Home"
+            onClick={(event) => {
+              event.preventDefault()
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+              setMenuOpen(false)
+            }}
+          >
+            <div className="brand-logo">
+              ETE<span>007</span>
+            </div>
+
+            <div className="brand-divider" />
+
+            <div className="brand-description">
+              <strong>Ease The Error</strong>
+              <span>7th Edition</span>
+            </div>
+          </a>
+
+          <nav className="desktop-nav" aria-label="Main navigation">
+            {navigation.map((item) => (
+              <button
+                key={item}
+                onClick={() => scrollToSection(item)}
+                className="nav-link"
+              >
+                {item}
+              </button>
+            ))}
+          </nav>
+
+
+          <button
+            className="mobile-menu-button"
+            onClick={() => setMenuOpen((previous) => !previous)}
+            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+
+        </header>
+
+        {/* =========================================
+            MOBILE NAVIGATION
+        ========================================= */}
+
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.nav
+              id="mobile-navigation"
+              className="mobile-nav"
+              aria-label="Mobile navigation"
+              initial={{ opacity: 0, y: -15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+            >
+              {navigation.map((item, index) => (
+                <motion.button
+                  key={item}
+                  initial={{ opacity: 0, x: -15 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.04 }}
+                  onClick={() => scrollToSection(item)}
+                >
+                  {item}
+                  <ChevronRight size={15} />
+                </motion.button>
+              ))}
+
+            </motion.nav>
+          )}
+        </AnimatePresence>
+
+        <section className="landing" id="home" aria-labelledby="landing-title">
+          <div className="landing-artwork">
+            <div className="landing-scene">
+              <picture>
+                <source media="(max-width: 900px)" srcSet="/images/ETE%20007_%20Sunset%20spy%20operation.png" />
+                <img src="/images/landing_page.png" alt="" className="landing-image" />
+              </picture>
+              <button className="landing-artwork-button" type="button" aria-label="Explore the operation" onClick={() => scrollToSection('ABOUT')} />
+            </div>
+          </div>
+          <h1 className="landing-accessible-title" id="landing-title">ETE 007</h1>
+        </section>
+        {/* =========================================
+            ABOUT — INTELLIGENCE HEADQUARTERS
+        ========================================= */}
+
+        <AboutSection />
+
+        {/* =========================================
+            REMAINING WEBSITE SECTIONS
+        ========================================= */}
+
+        {navigation.slice(1).map((item, index) => {
+
+          if (item === 'TIMELINE') {
+            return <TimelineSection key={item} />
+          }
+
+          if (item === 'TRACKS') {
+            return <TracksSection key={item} />
+          }
+
+          if (item === 'GALLERY') {
+            return <GallerySection key={item} />
+          }
+
+          if (item === 'CONTACT') {
+            return <ContactSection key={item} />
+          }
+
+          if (item === 'FAQ') {
+            return <FaqSection key={item} />
+          }
+
+          return (
+            <section
+              className="placeholder-section"
+              id={item.toLowerCase()}
+              key={item}
+            >
+              <span>
+                {String(index + 2).padStart(2, '0')} / CLASSIFIED SECTION
+              </span>
+
+              <h2>{item}</h2>
+
+              <p>Intelligence information is being prepared.</p>
+            
+
+        </section>
+          )
+        })}
+
+      </main>
+    </>
+  )
+}
+
+export default App
+
+
+
+
+
+
+
+
+
+
+
+
+
+

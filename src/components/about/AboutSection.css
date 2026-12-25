@@ -1,0 +1,2193 @@
+
+/* =========================================================
+   ETE 007 — FODSE ABOUT SECTION
+   CINEMATIC INTELLIGENCE DASHBOARD
+   Responsive mobile-first refinements
+   ========================================================= */
+
+.about-command {
+  --about-bg: #0b0907;
+  --about-panel: rgba(23, 16, 11, 0.96);
+  --about-line: rgba(197, 164, 93, 0.25);
+  --about-muted: #b8a58d;
+  --about-white: #e8dcc8;
+  --about-gold: #c5a45d;
+  --about-red: #8f2929;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 42px clamp(16px, 3.2vw, 54px) 28px;
+  color: var(--about-white);
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(166, 75, 34, 0.13), transparent 48%),
+    radial-gradient(ellipse at 90% 10%, rgba(197, 164, 93, 0.07), transparent 35%),
+    linear-gradient(120deg, #0b0907 0%, #100b07 48%, #0b0907 100%);
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.about-command *,
+.about-command *::before,
+.about-command *::after {
+  box-sizing: border-box;
+}
+
+.about-command-inner {
+  width: min(1600px, 100%);
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* =========================================================
+   BACKGROUND FRAME AND LIGHTWEIGHT TEXTURE
+   ========================================================= */
+
+.about-command::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  z-index: -1;
+  border: 1px solid rgba(197, 164, 93, 0.24);
+  pointer-events: none;
+}
+
+.about-command::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.12;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(197, 164, 93, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(197, 164, 93, 0.035) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+/* =========================================================
+   TOP HEADER
+   ========================================================= */
+
+.about-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 4px 0 22px;
+  border-bottom: 1px solid rgba(197, 164, 93, 0.3);
+}
+
+.about-heading-lockup {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+}
+
+.about-kicker,
+.panel-index,
+.tiny-label {
+  color: var(--about-gold);
+  font-size: 9px;
+  letter-spacing: 1.7px;
+}
+
+.about-heading-lockup h2 {
+  margin: 0;
+  color: #ead8b9;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(19px, 2vw, 27px);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.about-topbar-centre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #c2ad8b;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.about-topbar-centre i {
+  flex: 0 0 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--about-gold);
+}
+
+.about-live-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--about-gold);
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+}
+
+.about-live-status span,
+.status-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c5a45d;
+  box-shadow: 0 0 9px rgba(197, 164, 93, 0.45);
+}
+
+/* =========================================================
+   DASHBOARD LAYOUT
+   ========================================================= */
+
+.about-dashboard {
+  display: grid;
+  grid-template-columns:
+    minmax(245px, 0.88fr)
+    minmax(420px, 2.05fr)
+    minmax(270px, 0.98fr);
+  gap: 13px;
+  padding-top: 15px;
+  align-items: stretch;
+}
+
+.about-panel {
+  position: relative;
+  min-width: 0;
+  border: 1px solid rgba(197, 164, 93, 0.25);
+  background:
+    linear-gradient(145deg, rgba(36, 24, 15, 0.94), rgba(13, 10, 8, 0.97));
+  box-shadow:
+    inset 0 0 30px rgba(197, 164, 93, 0.025),
+    0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.about-profile-panel,
+.about-archive-panel {
+  padding: 17px 15px 14px;
+}
+
+/* =========================================================
+   PANEL HEADINGS
+   ========================================================= */
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding-bottom: 13px;
+  border-bottom: 1px solid rgba(197, 164, 93, 0.2);
+}
+
+.panel-heading h3,
+.globe-panel-top h3 {
+  margin: 0;
+  color: #ead8b9;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+}
+
+.panel-index {
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   FODSE ORGANISATION IDENTITY
+   ========================================================= */
+
+.fodse-identity {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 18px 0 16px;
+}
+
+.fodse-emblem {
+  position: relative;
+  min-height: 112px;
+  padding: 9px 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  color: #e4d4b8;
+  border: 1px solid rgba(197, 164, 93, 0.42);
+  background:
+    radial-gradient(circle, rgba(166, 75, 34, 0.2), transparent 72%);
+}
+
+.fodse-logo-image {
+  display: block;
+  width: 46px;
+  height: 46px;
+  max-width: 100%;
+  margin: 0 auto 5px;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 0 7px rgba(197, 164, 93, 0.18));
+}
+
+.fodse-emblem strong {
+  color: #e4d4b8;
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+.emblem-caption {
+  color: var(--about-gold);
+  font-size: 7px;
+  letter-spacing: 1px;
+}
+
+.emblem-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: #c5a45d;
+  border-style: solid;
+}
+
+.corner-tl {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+
+.corner-tr {
+  top: -1px;
+  right: -1px;
+  border-width: 1px 1px 0 0;
+}
+
+.corner-bl {
+  bottom: -1px;
+  left: -1px;
+  border-width: 0 0 1px 1px;
+}
+
+.corner-br {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1px 1px 0;
+}
+
+.fodse-facts {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.fodse-facts p {
+  margin: 0;
+  color: #d4c4ad;
+  font-size: 9px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fodse-facts p b {
+  color: var(--about-gold);
+  margin-right: 3px;
+}
+
+.fodse-facts p strong {
+  color: #e3bd78;
+}
+
+/* =========================================================
+   IMPACT METRICS
+   ========================================================= */
+
+.panel-subheading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 0 9px;
+  border-top: 1px solid rgba(197, 164, 93, 0.2);
+  color: #e8dcc8;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.panel-subheading svg {
+  flex: 0 0 auto;
+  color: var(--about-gold);
+}
+
+.profile-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px 0 13px;
+}
+
+.profile-stat-grid div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+
+.profile-stat-grid strong {
+  color: #f0dfc2;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.profile-stat-grid span {
+  color: #b8a58d;
+  font-size: 8px;
+  letter-spacing: 0.7px;
+}
+
+/* =========================================================
+   EDITION HIGHLIGHTS
+   ========================================================= */
+
+.participation-heading {
+  margin-top: 1px;
+}
+
+.highlight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 0 12px;
+}
+
+.highlight-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.highlight-row strong {
+  flex: 0 0 65px;
+  min-width: 65px;
+  padding: 7px 6px;
+  background: rgba(143, 41, 41, 0.65);
+  color: #f3dfc6;
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  text-align: center;
+}
+
+.highlight-row:nth-child(2) strong {
+  background: rgba(166, 75, 34, 0.58);
+}
+
+.highlight-row:nth-child(3) strong {
+  background: rgba(112, 64, 43, 0.65);
+}
+
+.highlight-row span {
+  min-width: 0;
+  color: #c9ad91;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+/* =========================================================
+   MISSION SECTION
+   ========================================================= */
+
+.mission-note-content {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding-top: 5px;
+}
+
+.mission-note-content p {
+  margin: 0;
+  color: #d4c4ad;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.mission-rings {
+  position: relative;
+  width: 100px;
+  height: 85px;
+}
+
+.mission-rings span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 68px;
+  border: 1px solid rgba(197, 164, 93, 0.65);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.mission-rings span:nth-child(2) {
+  left: 35%;
+}
+
+.mission-rings span:nth-child(3) {
+  left: 65%;
+}
+
+/* =========================================================
+   GLOBAL INTELLIGENCE MAP
+   ========================================================= */
+
+.about-globe-panel {
+  min-height: 720px;
+  min-width: 0;
+  padding: 15px 17px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-image:
+    linear-gradient(rgba(197, 164, 93, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(197, 164, 93, 0.045) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 43%, rgba(166, 75, 34, 0.14), transparent 58%);
+  background-size: 42px 42px, 42px 42px, auto;
+}
+
+.globe-panel-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  z-index: 2;
+}
+
+.globe-panel-top > div:first-child {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.globe-coordinates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #c1ad91;
+  font-size: 8px;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+.globe-coordinates svg {
+  flex: 0 0 auto;
+  color: var(--about-gold);
+}
+
+/* =========================================================
+   STATIC EARTH IMAGE
+   ========================================================= */
+
+.earth-visual {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 410px;
+  margin: 4px 0 0;
+  overflow: hidden;
+}
+
+.earth-static-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.earth-grid-overlay {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 48%, rgba(5, 4, 3, 0.45) 100%);
+}
+
+.globe-caption-top {
+  position: absolute;
+  top: 65px;
+  left: 6%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-pin-mini {
+  color: #b36c6a;
+  font-size: 22px;
+}
+
+.globe-caption-top div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.globe-caption-top strong {
+  color: #d3a35d;
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+}
+
+.globe-caption-top small {
+  color: #c8b79d;
+  font-size: 8px;
+  letter-spacing: 0.4px;
+}
+
+.earth-coordinate {
+  position: absolute;
+  z-index: 5;
+  color: rgba(232, 220, 200, 0.7);
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.earth-coordinate-top {
+  right: 2%;
+  top: 11%;
+}
+
+.earth-location-tag {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 13%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: calc(100% - 20px);
+  padding: 8px 12px;
+  white-space: nowrap;
+  border: 1px solid rgba(197, 164, 93, 0.65);
+  background: rgba(15, 9, 5, 0.92);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+}
+
+.earth-location-tag > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.earth-location-tag strong {
+  color: #e2bd79;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.earth-location-tag small {
+  color: #c3ad8d;
+  font-size: 7px;
+  letter-spacing: 0.7px;
+}
+
+.location-pulse {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d6a34f;
+  box-shadow:
+    0 0 0 4px rgba(197, 164, 93, 0.15),
+    0 0 12px #d6a34f;
+}
+
+.earth-orbit-label {
+  position: absolute;
+  z-index: 5;
+  right: 1%;
+  bottom: 29%;
+  color: #ddc9a7;
+  font-size: 8px;
+  letter-spacing: 0.8px;
+}
+
+.earth-crosshair {
+  position: absolute;
+  z-index: 4;
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+}
+
+.earth-crosshair::before,
+.earth-crosshair::after {
+  content: '';
+  position: absolute;
+  background: var(--about-gold);
+}
+
+.earth-crosshair::before {
+  width: 14px;
+  height: 1px;
+  top: 6px;
+}
+
+.earth-crosshair::after {
+  width: 1px;
+  height: 14px;
+  left: 6px;
+}
+
+.earth-crosshair-one {
+  top: 24%;
+  left: 3%;
+}
+
+.earth-crosshair-two {
+  right: 4%;
+  bottom: 22%;
+}
+
+/* =========================================================
+   GLOBE INFORMATION STRIP
+   ========================================================= */
+
+.globe-bottom-info {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(197, 164, 93, 0.2);
+  border-bottom: 1px solid rgba(197, 164, 93, 0.2);
+}
+
+.globe-bottom-info > div:not(.globe-bottom-divider) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tiny-label {
+  font-size: 7px;
+}
+
+.globe-bottom-info strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e8dcc8;
+  font-size: 9px;
+  letter-spacing: 0.7px;
+}
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+}
+
+.globe-bottom-divider {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 26px;
+  background: var(--about-line);
+}
+
+/* =========================================================
+   ETE EDITION INDEX
+   ========================================================= */
+
+.edition-chart {
+  padding-top: 12px;
+}
+
+.chart-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #c5b398;
+  font-size: 8px;
+  letter-spacing: 0.9px;
+}
+
+.edition-bars {
+  min-height: 77px;
+  height: 77px;
+  display: flex;
+  justify-content: space-around;
+  align-items: end;
+  gap: 8px;
+  padding: 4px 5px 0;
+  border-bottom: 1px solid rgba(197, 164, 93, 0.28);
+}
+
+.edition-bar-group {
+  min-width: 0;
+  min-height: 66px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 5px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 2px;
+  color: #aeb9c1;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.bar-pair {
+  height: 56px;
+  display: flex;
+  align-items: end;
+  gap: 3px;
+}
+
+.bar-pair i {
+  display: block;
+  width: clamp(7px, 1.1vw, 15px);
+  background: #c5a45d;
+  opacity: 0.8;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.bar-pair i + i {
+  background: #8f4b2d;
+}
+
+.edition-bar-group.is-selected .bar-pair i {
+  background: #dfbd79;
+  opacity: 1;
+}
+
+.edition-bar-group small {
+  color: #aeb9c1;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+}
+
+.edition-bar-group.is-selected small {
+  color: var(--about-gold);
+}
+
+.edition-bar-group:hover {
+  background: rgba(197, 164, 93, 0.07);
+}
+
+.chart-legend {
+  display: flex;
+  justify-content: flex-end;
+  gap: 13px;
+  padding-top: 6px;
+  color: #c5b398;
+  font-size: 7px;
+}
+
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart-legend i {
+  width: 6px;
+  height: 6px;
+  background: #c5a45d;
+}
+
+.chart-legend span + span i {
+  background: #8f4b2d;
+}
+
+/* =========================================================
+   HACKATHON SERIES ARCHIVE
+   ========================================================= */
+
+.archive-heading {
+  align-items: baseline;
+}
+
+.archive-heading h3 {
+  font-size: 13px;
+}
+
+.archive-heading em {
+  color: var(--about-gold);
+  font-style: normal;
+}
+
+.archive-intro {
+  margin: 0;
+  padding: 10px 0;
+  color: #c2ad91;
+  font-size: 8px;
+  letter-spacing: 0.7px;
+}
+
+.edition-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.edition-card {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 9px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  color: inherit;
+  border: 1px solid rgba(197, 164, 93, 0.23);
+  background:
+    linear-gradient(110deg, rgba(35, 23, 15, 0.85), rgba(15, 10, 7, 0.9));
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.edition-card:hover,
+.edition-card.active {
+  border-color: #c5a45d;
+  background:
+    linear-gradient(110deg, rgba(70, 39, 20, 0.75), rgba(24, 14, 8, 0.96));
+  box-shadow:
+    inset 0 0 18px rgba(197, 164, 93, 0.06),
+    0 0 14px rgba(197, 164, 93, 0.08);
+  transform: translateX(-2px);
+}
+
+.edition-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.edition-card-top strong {
+  min-width: 0;
+  color: #d9ad73;
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.edition-card-top small {
+  flex: 0 0 auto;
+  padding: 3px 5px;
+  color: #f0d7ad;
+  background: rgba(143, 75, 35, 0.35);
+  font-size: 7px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.edition-summary {
+  color: #d7c6ad;
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.edition-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: #d3a85e;
+  font-size: 7px;
+  letter-spacing: 0.8px;
+}
+
+.edition-card-action svg {
+  flex: 0 0 auto;
+}
+
+/* =========================================================
+   SELECTED EDITION DETAILS
+   ========================================================= */
+
+.edition-detail {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid rgba(197, 164, 93, 0.32);
+  background: rgba(25, 15, 9, 0.96);
+}
+
+.detail-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--about-gold);
+  font-size: 7px;
+  letter-spacing: 1px;
+}
+
+.detail-title svg {
+  flex: 0 0 auto;
+  color: #93ad9d;
+}
+
+.edition-detail > strong {
+  display: block;
+  margin-top: 7px;
+  color: #e5c18a;
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+}
+
+.edition-detail p {
+  margin: 6px 0 0;
+  color: #d0bfa6;
+  font-size: 8px;
+  line-height: 1.55;
+}
+
+.edition-detail > small {
+  display: block;
+  margin-top: 7px;
+  color: #d4b36e;
+  font-size: 7px;
+  letter-spacing: 0.8px;
+}
+
+/* =========================================================
+   BOTTOM OPERATIONAL METRICS
+   ========================================================= */
+
+.about-metrics-strip {
+  display: grid;
+  grid-template-columns: 1.05fr repeat(5, minmax(0, 1fr)) 0.9fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: 13px;
+  padding: 13px 15px;
+  border: 1px solid var(--about-line);
+  background:
+    linear-gradient(90deg, rgba(30, 22, 15, 0.92), rgba(12, 9, 6, 0.96));
+}
+
+.metrics-strip-title,
+.metrics-strip-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--about-gold);
+}
+
+.metrics-strip-title svg,
+.metrics-strip-end svg {
+  flex: 0 0 auto;
+}
+
+.metrics-strip-title span,
+.metrics-strip-end span {
+  font-size: 8px;
+  line-height: 1.4;
+  letter-spacing: 0.8px;
+}
+
+.about-metric {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr);
+  column-gap: 7px;
+  align-items: center;
+}
+
+.about-metric svg {
+  grid-row: span 2;
+  color: #b49a70;
+}
+
+.about-metric strong {
+  min-width: 0;
+  color: #e2e6e9;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(17px, 1.8vw, 25px);
+  line-height: 1.1;
+}
+
+.about-metric span {
+  color: #b8a58d;
+  font-size: 7px;
+  letter-spacing: 0.55px;
+}
+
+.metrics-strip-end {
+  justify-content: flex-end;
+  color: #c5b398;
+}
+
+/* =========================================================
+   BOTTOM FOOTER LINE
+   ========================================================= */
+
+.about-bottomline {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 2px 0;
+  color: #927d61;
+  font-size: 7px;
+  letter-spacing: 1.1px;
+}
+
+/* =========================================================
+   KEYBOARD ACCESSIBILITY
+   ========================================================= */
+
+.about-command button:focus-visible {
+  outline: 2px solid #dfbd79;
+  outline-offset: 3px;
+}
+
+.edition-bar-group:focus-visible {
+  background: rgba(197, 164, 93, 0.1);
+}
+
+/* =========================================================
+   LARGE TABLETS AND SMALL DESKTOPS
+   ========================================================= */
+
+@media (max-width: 1180px) {
+  .about-dashboard {
+    grid-template-columns:
+      minmax(225px, 0.9fr)
+      minmax(350px, 1.65fr);
+  }
+
+  .about-archive-panel {
+    grid-column: 1 / -1;
+  }
+
+  .edition-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .edition-detail {
+    min-height: 105px;
+  }
+
+  .about-globe-panel {
+    min-height: 690px;
+  }
+
+  .about-metrics-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .metrics-strip-end {
+    justify-content: flex-start;
+  }
+}
+
+/* =========================================================
+   MOBILE — MAIN LAYOUT
+   Reference order:
+   1. Organisation dossier
+   2. Global intelligence map
+   3. Hackathon series
+   4. Operational records
+   ========================================================= */
+
+@media (max-width: 720px) {
+  .about-command {
+    padding: 25px 14px 22px;
+    background:
+      radial-gradient(ellipse at 50% 15%, rgba(166, 75, 34, 0.12), transparent 50%),
+      #0b0907;
+  }
+
+  .about-command::before {
+    inset: 7px;
+  }
+
+  .about-topbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+
+  .about-heading-lockup {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .about-heading-lockup h2 {
+    font-size: clamp(20px, 6vw, 27px);
+  }
+
+  .about-topbar-centre {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    font-size: 8px;
+    gap: 8px;
+  }
+
+  .about-live-status {
+    margin-left: auto;
+    font-size: 8px;
+  }
+
+  .about-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding-top: 12px;
+  }
+
+  .about-profile-panel {
+    order: 1;
+  }
+
+  .about-globe-panel {
+    order: 2;
+    min-height: 0;
+  }
+
+  .about-archive-panel {
+    order: 3;
+    grid-column: auto;
+  }
+
+  .about-profile-panel,
+  .about-archive-panel {
+    padding: 14px 13px;
+  }
+
+  /* Organisation dossier */
+
+  .fodse-identity {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  .fodse-emblem {
+    min-height: 105px;
+  }
+
+  .fodse-facts {
+    gap: 8px;
+  }
+
+  .fodse-facts p {
+    font-size: 9px;
+  }
+
+  .profile-stat-grid {
+    padding-bottom: 12px;
+  }
+
+  .profile-stat-grid strong {
+    font-size: clamp(23px, 7vw, 30px);
+  }
+
+  .highlight-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .highlight-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .highlight-row strong {
+    flex: none;
+    min-width: 0;
+    width: 100%;
+    padding: 7px 4px;
+    font-size: 14px;
+  }
+
+  .highlight-row span {
+    font-size: 7px;
+    line-height: 1.45;
+  }
+
+  .mission-note-content {
+    grid-template-columns: 75px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .mission-rings {
+    transform: scale(0.72);
+    transform-origin: left center;
+  }
+
+  .mission-note-content p {
+    font-size: 9px;
+  }
+
+  /* Global intelligence map */
+
+  .about-globe-panel {
+    padding: 13px 12px 11px;
+  }
+
+  .globe-panel-top {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .globe-panel-top > div:first-child {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .globe-panel-top h3 {
+    font-size: 12px;
+  }
+
+  .globe-coordinates {
+    font-size: 7px;
+  }
+
+  .earth-visual {
+    flex: none;
+    min-height: 0;
+    height: clamp(245px, 72vw, 390px);
+    margin: 8px 0 5px;
+  }
+
+  .earth-static-image {
+    object-fit: contain;
+  }
+
+  .globe-caption-top {
+    top: 9%;
+    left: 4%;
+  }
+
+  .globe-caption-top strong {
+    font-size: 10px;
+  }
+
+  .globe-caption-top small {
+    font-size: 7px;
+  }
+
+  .earth-coordinate {
+    font-size: 7px;
+  }
+
+  .earth-orbit-label {
+    right: 2%;
+    bottom: 25%;
+    font-size: 7px;
+  }
+
+  .earth-location-tag {
+    bottom: 7%;
+    padding: 7px 9px;
+    gap: 7px;
+  }
+
+  .earth-location-tag strong {
+    font-size: 8px;
+  }
+
+  .earth-location-tag small {
+    font-size: 6px;
+  }
+
+  .globe-bottom-info {
+    justify-content: center;
+    gap: clamp(12px, 5vw, 25px);
+    padding: 10px 0;
+  }
+
+  .globe-bottom-info strong {
+    font-size: 8px;
+  }
+
+  .edition-chart {
+    padding-top: 11px;
+  }
+
+  .edition-bars {
+    height: 78px;
+    min-height: 78px;
+    gap: 4px;
+    padding-right: 2px;
+    padding-left: 2px;
+  }
+
+  .edition-bar-group {
+    min-height: 67px;
+  }
+
+  .bar-pair {
+    height: 54px;
+  }
+
+  .bar-pair i {
+    width: clamp(7px, 2.2vw, 12px);
+  }
+
+  .edition-bar-group small {
+    font-size: 7px;
+  }
+
+  /* Hackathon archive */
+
+  .edition-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .edition-card {
+    padding: 10px;
+    gap: 5px;
+  }
+
+  .edition-card-top strong {
+    font-size: 9px;
+  }
+
+  .edition-summary {
+    font-size: 8px;
+  }
+
+  .edition-card-action {
+    font-size: 7px;
+  }
+
+  .edition-detail {
+    min-height: 0;
+    padding: 11px;
+  }
+
+  .edition-detail > strong {
+    font-size: 10px;
+  }
+
+  .edition-detail p {
+    font-size: 8px;
+    line-height: 1.6;
+  }
+
+  /* Operational records */
+
+  .about-metrics-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 10px;
+    margin-top: 11px;
+    padding: 13px 11px;
+  }
+
+  .metrics-strip-title {
+    grid-column: 1 / -1;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--about-line);
+  }
+
+  .metrics-strip-end {
+    display: none;
+  }
+
+  .about-metric {
+    grid-template-columns: 17px minmax(0, 1fr);
+    column-gap: 6px;
+  }
+
+  .about-metric strong {
+    font-size: clamp(17px, 5vw, 22px);
+  }
+
+  .about-metric span {
+    font-size: 7px;
+  }
+
+  .about-bottomline {
+    font-size: 6px;
+    letter-spacing: 0.6px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE DEVICES
+   ========================================================= */
+
+@media (max-width: 420px) {
+  .about-command {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .about-command::before {
+    inset: 6px;
+  }
+
+  .about-kicker {
+    font-size: 8px;
+    letter-spacing: 1.2px;
+  }
+
+  .about-live-status {
+    font-size: 7px;
+    letter-spacing: 0.8px;
+  }
+
+  .about-topbar-centre {
+    font-size: 7px;
+    gap: 6px;
+  }
+
+  .panel-heading {
+    gap: 7px;
+  }
+
+  .panel-heading h3 {
+    font-size: 11px;
+  }
+
+  .about-profile-panel,
+  .about-archive-panel {
+    padding: 12px 10px;
+  }
+
+  .fodse-identity {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .fodse-emblem {
+    min-height: 98px;
+  }
+
+  .fodse-logo-image {
+    width: 40px;
+    height: 40px;
+  }
+
+  .fodse-emblem strong {
+    font-size: 13px;
+  }
+
+  .emblem-caption {
+    font-size: 6px;
+  }
+
+  .fodse-facts {
+    gap: 7px;
+  }
+
+  .fodse-facts p {
+    font-size: 7px;
+  }
+
+  .panel-subheading {
+    font-size: 9px;
+  }
+
+  .profile-stat-grid strong {
+    font-size: 22px;
+  }
+
+  .profile-stat-grid span {
+    font-size: 7px;
+  }
+
+  .highlight-list {
+    gap: 5px;
+  }
+
+  .highlight-row strong {
+    font-size: 12px;
+  }
+
+  .highlight-row span {
+    font-size: 6px;
+  }
+
+  .mission-note-content {
+    grid-template-columns: 65px minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .mission-rings {
+    transform: scale(0.62);
+  }
+
+  .mission-note-content p {
+    font-size: 8px;
+  }
+
+  .about-globe-panel {
+    padding: 11px 9px;
+  }
+
+  .globe-panel-top h3 {
+    font-size: 10px;
+  }
+
+  .globe-coordinates {
+    font-size: 6px;
+  }
+
+  .earth-visual {
+    height: clamp(225px, 68vw, 290px);
+  }
+
+  .earth-location-tag {
+    bottom: 6%;
+    max-width: calc(100% - 12px);
+    padding: 6px 7px;
+  }
+
+  .earth-location-tag strong {
+    font-size: 7px;
+  }
+
+  .earth-location-tag small {
+    font-size: 5px;
+  }
+
+  .globe-bottom-info {
+    justify-content: space-between;
+    gap: 7px;
+  }
+
+  .globe-bottom-info strong {
+    font-size: 7px;
+  }
+
+  .tiny-label {
+    font-size: 6px;
+  }
+
+  .chart-heading {
+    font-size: 7px;
+  }
+
+  .edition-bars {
+    gap: 2px;
+  }
+
+  .edition-bar-group small {
+    font-size: 6px;
+  }
+
+  .archive-intro {
+    font-size: 7px;
+  }
+
+  .edition-card-top strong {
+    font-size: 8px;
+  }
+
+  .edition-card-top small {
+    font-size: 6px;
+  }
+
+  .edition-summary {
+    font-size: 7px;
+  }
+
+  .about-metrics-strip {
+    gap: 13px 7px;
+    padding: 11px 8px;
+  }
+
+  .about-metric {
+    grid-template-columns: 14px minmax(0, 1fr);
+    column-gap: 5px;
+  }
+
+  .about-metric svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .about-metric strong {
+    font-size: 17px;
+  }
+
+  .about-metric span {
+    font-size: 6px;
+    line-height: 1.4;
+  }
+
+  .about-bottomline {
+    font-size: 5px;
+    letter-spacing: 0.4px;
+  }
+}
+
+/* =========================================================
+   EXTRA SMALL DEVICES
+   ========================================================= */
+
+@media (max-width: 350px) {
+  .about-heading-lockup h2 {
+    font-size: 19px;
+  }
+
+  .about-live-status {
+    font-size: 6px;
+  }
+
+  .fodse-identity {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .fodse-emblem {
+    min-height: 90px;
+  }
+
+  .fodse-logo-image {
+    width: 35px;
+    height: 35px;
+  }
+
+  .fodse-emblem strong {
+    font-size: 12px;
+  }
+
+  .fodse-facts p {
+    font-size: 6px;
+  }
+
+  .highlight-row strong {
+    font-size: 11px;
+  }
+
+  .highlight-row span {
+    font-size: 5px;
+  }
+
+  .earth-visual {
+    height: 220px;
+  }
+
+  .globe-bottom-info strong {
+    font-size: 6px;
+  }
+
+  .about-metric strong {
+    font-size: 15px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY — REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .about-command *,
+  .about-command *::before,
+  .about-command *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =========================================================
+   ABOUT SECTION — RESPONSIVE REFINEMENT OVERRIDES
+   Preserve the existing visual design and interactions.
+   ========================================================= */
+
+/* Prevent grid and flex children from forcing horizontal overflow */
+.about-command .about-topbar,
+.about-command .about-dashboard,
+.about-command .about-metrics-strip,
+.about-command .about-panel,
+.about-command .about-metric,
+.about-command .globe-panel-top,
+.about-command .edition-card,
+.about-command .edition-detail,
+.about-command .fodse-identity,
+.about-command .mission-note-content {
+  min-width: 0;
+}
+
+/* Keep long content inside its panel */
+.about-command .panel-heading h3,
+.about-command .edition-summary,
+.about-command .edition-detail p,
+.about-command .about-metric span,
+.about-command .about-bottomline span,
+.about-command .fodse-facts p,
+.about-command .highlight-row span {
+  overflow-wrap: anywhere;
+}
+
+/* Keep the desktop dashboard columns flexible */
+@media (min-width: 1181px) {
+  .about-command .about-dashboard {
+    grid-template-columns:
+      minmax(0, 0.9fr)
+      minmax(0, 1.55fr)
+      minmax(0, 1fr);
+  }
+}
+
+/* Tablet and mobile — required reading order */
+@media (max-width: 720px) {
+  .about-command .about-profile-panel {
+    order: 1 !important;
+  }
+
+  .about-command .about-globe-panel {
+    order: 2 !important;
+  }
+
+  .about-command .about-archive-panel {
+    order: 3 !important;
+  }
+
+  /* Two-column archive layout on smaller screens */
+  .about-command .edition-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .about-command .edition-card {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .about-command .edition-card,
+  .about-command .edition-bar-group {
+    white-space: normal;
+  }
+
+  .about-command .edition-detail {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .about-command .about-metrics-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+  .about-command .edition-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-command .about-metrics-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-command .about-topbar {
+    min-width: 0;
+  }
+
+  .about-command .about-heading-lockup {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Accessible keyboard focus for interactive archive cards */
+.about-command .edition-card:focus-visible {
+  outline: 2px solid var(--about-gold, #c5a45d);
+  outline-offset: 3px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Preserve the static Earth image's proportions */
+.about-command .earth-static-image {
+  object-fit: contain;
+}
+
+
+
+
+
+
+
+/* =========================================================
+   ETE 007 — MOBILE ABOUT LAYOUT
+   Desktop layout remains unchanged.
+   ========================================================= */
+
+/*
+ * Keep the new TSX wrappers invisible to the desktop layout.
+ * This preserves the original desktop arrangement.
+ */
+
+.about-command .profile-overview,
+.about-command .profile-identity-block,
+.about-command .profile-impact-block {
+  display: contents;
+}
+
+/* =========================================================
+   MOBILE LAYOUT — 720px AND BELOW
+   Required order:
+   1. Organisation Dossier
+   2. Global Intelligence Map
+   3. Hackathon Series
+   4. Operational Records
+   ========================================================= */
+
+@media (max-width: 720px) {
+
+  /* Main section order */
+
+  .about-command .about-profile-panel {
+    order: 1 !important;
+  }
+
+  .about-command .about-globe-panel {
+    order: 2 !important;
+  }
+
+  .about-command .about-archive-panel {
+    order: 3 !important;
+  }
+
+  /* Organisation dossier layout */
+
+  .about-command .profile-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+    gap: 12px;
+    align-items: start;
+    padding-top: 12px;
+  }
+
+  .about-command .profile-identity-block,
+  .about-command .profile-impact-block {
+    display: block;
+    min-width: 0;
+  }
+
+  /* FODSE identity */
+
+  .about-command .profile-identity-block .fodse-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 0 0 12px;
+  }
+
+  .about-command .fodse-emblem {
+    width: 100%;
+    max-width: 110px;
+    min-height: 100px;
+    margin: 0 auto;
+  }
+
+  .about-command .fodse-facts {
+    gap: 7px;
+  }
+
+  .about-command .fodse-facts p {
+    font-size: 8px;
+    line-height: 1.55;
+  }
+
+  /* Impact metrics */
+
+  .about-command .profile-impact-block {
+    padding-left: 10px;
+    border-left: 1px solid var(--about-line);
+  }
+
+  .about-command .profile-impact-block > .panel-subheading:first-child {
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .about-command .profile-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px 0 12px;
+  }
+
+  .about-command .profile-stat-grid strong {
+    font-size: clamp(18px, 4vw, 25px);
+  }
+
+  .about-command .profile-stat-grid span {
+    font-size: 7px;
+  }
+
+  /* Edition highlights */
+
+  .about-command .highlight-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 4px 0 0;
+  }
+
+  .about-command .highlight-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .about-command .highlight-row strong {
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    padding: 6px 3px;
+    font-size: 11px;
+  }
+
+  .about-command .highlight-row span {
+    min-width: 0;
+    font-size: 7px;
+    line-height: 1.4;
+  }
+
+  /* Our mission — full width */
+
+  .about-command .mission-note {
+    margin-top: 2px;
+  }
+
+  .about-command .mission-note-content {
+    display: grid;
+    grid-template-columns: 65px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding-top: 5px;
+  }
+
+  .about-command .mission-rings {
+    transform: scale(0.68);
+    transform-origin: left center;
+  }
+
+  .about-command .mission-note-content p {
+    font-size: 8px;
+    line-height: 1.6;
+  }
+
+  /* Global intelligence map stays second */
+
+  .about-command .about-globe-panel {
+    order: 2 !important;
+  }
+
+  /* Archive: seven vertically stacked editions */
+
+  .about-command .edition-list {
+    display: flex !important;
+    flex-direction: column;
+    grid-template-columns: none;
+    gap: 7px;
+  }
+
+  .about-command .edition-card {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .about-command .edition-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .about-command .edition-card-top strong {
+    font-size: 9px;
+  }
+
+  .about-command .edition-card-top small {
+    flex-shrink: 0;
+  }
+
+  .about-command .edition-summary {
+    font-size: 8px;
+    line-height: 1.5;
+  }
+
+  .about-command .edition-card-action {
+    align-self: flex-end;
+    font-size: 7px;
+  }
+
+  .about-command .edition-detail {
+    margin-top: 10px;
+  }
+
+  /* Operational records */
+
+  .about-command .about-metrics-strip {
+    order: 4;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+/* =========================================================
+   NARROW MOBILE DEVICES
+   ========================================================= */
+
+@media (max-width: 520px) {
+
+  /*
+   * On narrow phones, stack identity and impact information
+   * to prevent cramped text and horizontal overflow.
+   */
+
+  .about-command .profile-overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .about-command .profile-identity-block .fodse-identity {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .about-command .fodse-emblem {
+    width: 82px;
+    min-height: 96px;
+  }
+
+  .about-command .fodse-logo-image {
+    width: 38px;
+    height: 38px;
+  }
+
+  .about-command .fodse-facts {
+    gap: 6px;
+  }
+
+  .about-command .fodse-facts p {
+    font-size: 7px;
+  }
+
+  .about-command .profile-impact-block {
+    padding: 10px 0 0;
+    border-left: none;
+    border-top: 1px solid var(--about-line);
+  }
+
+  .about-command .profile-impact-block > .panel-subheading:first-child {
+    padding-top: 3px;
+  }
+
+  .about-command .profile-stat-grid strong {
+    font-size: 23px;
+  }
+
+  .about-command .highlight-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .about-command .highlight-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .about-command .highlight-row strong {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+    font-size: 12px;
+  }
+
+  .about-command .highlight-row span {
+    font-size: 6px;
+  }
+
+}
+
+/* =========================================================
+   EXTRA SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+  .about-command .profile-overview {
+    gap: 9px;
+  }
+
+  .about-command .profile-identity-block .fodse-identity {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .about-command .fodse-emblem {
+    width: 72px;
+    min-height: 90px;
+  }
+
+  .about-command .fodse-facts p {
+    font-size: 6px;
+  }
+
+  .about-command .profile-stat-grid strong {
+    font-size: 20px;
+  }
+
+  .about-command .highlight-row span {
+    font-size: 5.5px;
+  }
+
+}
