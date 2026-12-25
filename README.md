@@ -76,3 +76,4 @@ export default defineConfig([
 
 
 Website assets are optimized for faster loading
+The Contact section and mobile startup have been updated.
