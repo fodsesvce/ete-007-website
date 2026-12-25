@@ -184,6 +184,8 @@ export default function AboutSection() {
                       src="/images/fodse-logo.png"
                       alt="FODSE logo"
                       className="fodse-logo-image"
+                      loading="lazy"
+                      decoding="async"
                       draggable={false}
                     />
 

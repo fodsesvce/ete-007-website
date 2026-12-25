@@ -27,7 +27,7 @@ export const tracks: Track[] = [
   {
     id: 'ai-ml',
     number: '01',
-    coverImage: '/images/tracks/track-01-ai.png',
+    coverImage: '/images/tracks/track-01-ai.webp',
     title: 'Artificial Intelligence & Machine Learning',
     shortTitle: 'AI & ML',
     subtitle: 'INTELLIGENCE / AUTOMATION',
@@ -71,7 +71,7 @@ export const tracks: Track[] = [
   {
     id: 'cybersecurity',
     number: '02',
-    coverImage: '/images/tracks/track-02-cybersecurity.png',
+    coverImage: '/images/tracks/track-02-cybersecurity.webp',
     title: 'Cybersecurity & Digital Trust',
     shortTitle: 'CYBERSECURITY',
     subtitle: 'SECURITY / PRIVACY',
@@ -115,7 +115,7 @@ export const tracks: Track[] = [
   {
     id: 'fintech',
     number: '03',
-    coverImage: '/images/tracks/track-03-fintech.png',
+    coverImage: '/images/tracks/track-03-fintech.webp',
     title: 'FinTech & Blockchain',
     shortTitle: 'FINTECH',
     subtitle: 'FINANCE / DECENTRALISATION',
@@ -159,7 +159,7 @@ export const tracks: Track[] = [
   {
     id: 'sustainability',
     number: '04',
-    coverImage: '/images/tracks/track-04-sustainability.png',
+    coverImage: '/images/tracks/track-04-sustainability.webp',
     title: 'Smart Cities & Sustainability',
     shortTitle: 'SUSTAINABILITY',
     subtitle: 'SMART INFRASTRUCTURE / GREEN TECH',
@@ -203,7 +203,7 @@ export const tracks: Track[] = [
   {
     id: 'healthcare',
     number: '05',
-    coverImage: '/images/tracks/track-05-social-impact.png',
+    coverImage: '/images/tracks/track-05-social-impact.webp',
     title: 'Healthcare & Social Impact',
     shortTitle: 'SOCIAL IMPACT',
     subtitle: 'HEALTH / ACCESSIBILITY',

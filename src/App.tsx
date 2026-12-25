@@ -1,5 +1,5 @@
 ﻿
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Menu,
@@ -10,12 +10,38 @@ import {
 import AboutSection from './components/about/AboutSection'
 import TimelineSection from './components/timeline/TimelineSection'
 import TracksSection from './components/tracks/TracksSection'
-import GallerySection from './components/gallery/GallerySection'
 import ContactSection from './components/contact/ContactSection'
 import FaqSection from './components/faq/FaqSection'
 
 
 import './App.css'
+
+const GallerySection = lazy(() => import('./components/gallery/GallerySection'))
+
+function DeferredGallery() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [ready, setReady] = useState(() => !('IntersectionObserver' in window))
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    if (!('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setReady(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: '800px' })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div id="gallery" ref={ref} className="gallery-container">
+      {ready && <Suspense fallback={null}><GallerySection /></Suspense>}
+    </div>
+  )
+}
 
 const navigation = [
   'ABOUT',
@@ -139,8 +165,8 @@ function App() {
           <div className="landing-artwork">
             <div className="landing-scene">
               <picture>
-                <source media="(max-width: 900px)" srcSet="/images/ETE%20007_%20Sunset%20spy%20operation.png" />
-                <img src="/images/landing_page.png" alt="" className="landing-image" />
+                <source media="(max-width: 900px)" srcSet="/images/hero-mobile.webp" />
+                <img src="/images/hero-desktop.webp" alt="" className="landing-image" fetchPriority="high" />
               </picture>
               <button className="landing-artwork-button" type="button" aria-label="Explore the operation" onClick={() => scrollToSection('ABOUT')} />
             </div>
@@ -168,7 +194,7 @@ function App() {
           }
 
           if (item === 'GALLERY') {
-            return <GallerySection key={item} />
+            return <DeferredGallery key={item} />
           }
 
           if (item === 'CONTACT') {

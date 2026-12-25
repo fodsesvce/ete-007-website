@@ -688,6 +688,7 @@ export default function TimelineSection() {
               : `Timeline ${currentPhase?.label}`
           }
           className="timeline-background-image"
+          loading="lazy"
           draggable={false}
           decoding="async"
         />

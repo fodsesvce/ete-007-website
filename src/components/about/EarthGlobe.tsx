@@ -10,6 +10,8 @@ export default function EarthGlobe() {
         src="/images/about/earth-globe.png"
         alt="Earth globe highlighting India and SVCE campus"
         className="earth-static-image"
+        loading="lazy"
+        decoding="async"
         draggable={false}
       />
     </div>

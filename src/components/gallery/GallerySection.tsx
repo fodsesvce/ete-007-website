@@ -968,7 +968,7 @@ const [webglError, setWebglError] = useState(false)
   
 
   return (
-    <section className="gallery-section" id="gallery">
+    <section className="gallery-section">
       <div className="gallery-heading">
         <span className="gallery-eyebrow">07 / VISUAL INTELLIGENCE ARCHIVE</span>
         <h2>

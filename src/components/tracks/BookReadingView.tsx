@@ -215,6 +215,8 @@ export default function BookReadingView({
               <img
                 src={track.coverImage}
                 alt={`${track.title} book cover`}
+                loading="lazy"
+                decoding="async"
                 className="ete-reading-book-cover"
                 draggable={false}
               />

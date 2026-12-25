@@ -84,6 +84,11 @@ video {
   background: var(--black);
 }
 
+.gallery-container {
+  min-height: 100svh;
+  background: var(--black);
+}
+
 
 /* =========================================
    HERO SECTION

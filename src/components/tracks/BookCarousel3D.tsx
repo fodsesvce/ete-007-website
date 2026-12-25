@@ -463,6 +463,8 @@ export default function BookCarousel3D({
                         className="ete-book-cover-image"
                         src={track.coverImage}
                         alt={`${track.title} track cover`}
+                        loading="lazy"
+                        decoding="async"
                         draggable={false}
                       />
                     </div>
