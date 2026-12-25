@@ -1,7 +1,7 @@
 ﻿
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import './GallerySection.css'
 
 type GalleryArtwork = {
