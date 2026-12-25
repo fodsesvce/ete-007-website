@@ -1,7 +1,5 @@
-﻿import { useSyncExternalStore } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Headphones, Mail, Phone } from 'lucide-react'
-import GlobeWireframe from './GlobeWireframe'
 import useContactReducedMotion from './useContactReducedMotion'
 import './ContactSection.css'
 
@@ -15,17 +13,8 @@ function FormDots() {
   return <div className="contact-form-dots" aria-hidden="true" />
 }
 
-const mobileQuery = '(max-width: 760px)'
-const subscribeMobile = (notify: () => void) => {
-  const query = window.matchMedia(mobileQuery)
-  query.addEventListener('change', notify)
-  return () => query.removeEventListener('change', notify)
-}
-const isMobile = () => window.matchMedia(mobileQuery).matches
-const serverMobile = () => true
 export default function ContactSection() {
   const reducedMotion = useContactReducedMotion()
-  const mobile = useSyncExternalStore(subscribeMobile, isMobile, serverMobile)
   const reveal = (delay: number) => ({
     initial: reducedMotion ? false as const : { opacity: 0, y: 18 },
     whileInView: { opacity: 1, y: 0 },
@@ -66,7 +55,6 @@ export default function ContactSection() {
                 </div>
               ))}
             </div>
-            {!mobile && <GlobeWireframe />}
           </motion.div>
 
           <motion.div className="contact-form-card" {...reveal(0.25)}>

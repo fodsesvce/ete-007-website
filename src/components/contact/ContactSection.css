@@ -60,18 +60,6 @@
 .contact-field input:focus-visible, .contact-field textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(197, 164, 93, 0.1); }
 .contact-submit { display: inline-flex; align-items: center; justify-content: center; gap: 12px; align-self: flex-start; min-height: 44px; padding: 12px 19px; border: 1px solid rgba(197, 164, 93, 0.35); border-radius: 7px; background: rgba(197, 164, 93, 0.1); color: #bba87f; font-family: var(--font-mono); font-size: 9px; line-height: 1.5; letter-spacing: 1px; cursor: not-allowed; }
 .contact-local-note { color: #aaa398; font-size: 11px; line-height: 1.7; }
-.contact-globe { width: 100%; margin-top: 12px; color: var(--gold); }
-.contact-globe-crop { position: relative; height: 250px; overflow: hidden; }
-.contact-globe-crop::after { position: absolute; inset: auto 0 0; height: 42%; background: linear-gradient(transparent, #0b0d10); pointer-events: none; content: ''; }
-.contact-globe-svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: grab; user-select: none; }
-.contact-globe-svg.is-dragging { cursor: grabbing; }
-.contact-globe-svg path { fill: none; stroke: currentColor; stroke-width: 0.65; pointer-events: none; }
-.contact-globe-svg .contact-globe-grid { opacity: 0.13; }
-.contact-globe-svg .contact-globe-outline { stroke-width: 1.2; opacity: 0.6; }
-.contact-globe-svg:focus-visible { outline: 2px solid var(--gold); outline-offset: -5px; border-radius: 8px; }
-.contact-globe-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-family: var(--font-mono); font-size: 8px; line-height: 1.7; letter-spacing: 1px; color: #aaa398; }
-.contact-globe-toggle { flex-shrink: 0; padding: 9px 8px; min-height: 36px; color: var(--gold-light); border: 1px solid rgba(197, 164, 93, 0.25); border-radius: 4px; background: transparent; font-family: inherit; font-size: 8px; letter-spacing: 0.7px; }
-.contact-globe-toggle:hover { background: rgba(197, 164, 93, 0.08); }
 
 /* Fit beneath the fixed navbar.
    Use a minimum, never a fixed/max height: larger text, resized fields and
@@ -114,12 +102,6 @@
   .contact-field textarea { min-height: 88px; }
   .contact-submit { min-height: 40px; padding: 10px 16px; }
 
-  /* Show the complete globe at a smaller scale, rather than crop a large SVG. */
-  .contact-globe { margin-top: 8px; }
-  .contact-globe-crop { height: auto; overflow: visible; }
-  .contact-globe-crop::after { display: none; }
-  .contact-globe-svg { width: clamp(150px, 21vh, 220px); max-width: 100%; margin-inline: auto; }
-  .contact-globe-footer { margin-top: 6px; }
 }
 
 @media (max-width: 760px) {

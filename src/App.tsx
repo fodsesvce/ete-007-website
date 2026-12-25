@@ -57,11 +57,16 @@ function App() {
   // Restore direct section links after React has mounted the target elements.
   useEffect(() => {
     const id = window.location.hash.slice(1)
-    if (!navigation.some(item => item.toLowerCase() === id)) return
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' })
-    })
-    return () => cancelAnimationFrame(frame)
+    if (navigation.some(item => item.toLowerCase() === id)) {
+      const frame = requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' })
+      })
+      return () => cancelAnimationFrame(frame)
+    }
+
+    // Browsers may restore a prior scroll position on reload. A fresh home
+    // visit without a section hash must start at the landing hero.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [])
   // Navigate to a website section.
   const scrollToSection = (section: string) => {
