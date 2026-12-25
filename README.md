@@ -73,3 +73,6 @@ export default defineConfig([
 ])
 
 ```
+
+
+Website assets are optimized for faster loading
