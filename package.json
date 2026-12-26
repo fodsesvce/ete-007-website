@@ -10,17 +10,21 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "busboy": "^1.6.0",
     "d3-geo": "^3.1.2",
     "framer-motion": "^14.14.0",
+    "googleapis": "^191.0.0",
     "lucide-react": "^1.81.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0",
     "topojson-client": "^3.1.0",
+    "tus-js-client": "^4.3.1",
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/busboy": "^1.5.5",
     "@types/d3-geo": "^3.1.1",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^24.19.2",
@@ -34,6 +38,8 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.6"

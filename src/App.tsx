@@ -12,6 +12,7 @@ import TimelineSection from './components/timeline/TimelineSection'
 import TracksSection from './components/tracks/TracksSection'
 import ContactSection from './components/contact/ContactSection'
 import FaqSection from './components/faq/FaqSection'
+import RegistrationPage from './components/registration/RegistrationPage'
 
 
 import './App.css'
@@ -50,9 +51,11 @@ const navigation = [
   'GALLERY',
   'FAQ',
   'CONTACT',
+  'REGISTER',
 ]
 
 function App() {
+  if (window.location.pathname.replace(/\/$/, '') === '/register') return <RegistrationPage />
   const [menuOpen, setMenuOpen] = useState(false)
   // Restore direct section links after React has mounted the target elements.
   useEffect(() => {
@@ -114,7 +117,7 @@ function App() {
             {navigation.map((item) => (
               <button
                 key={item}
-                onClick={() => scrollToSection(item)}
+                onClick={() => item === 'REGISTER' ? window.location.assign('/register') : scrollToSection(item)}
                 className="nav-link"
               >
                 {item}
@@ -155,7 +158,7 @@ function App() {
                   initial={{ opacity: 0, x: -15 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.04 }}
-                  onClick={() => scrollToSection(item)}
+                  onClick={() => item === 'REGISTER' ? window.location.assign('/register') : scrollToSection(item)}
                 >
                   {item}
                   <ChevronRight size={15} />
