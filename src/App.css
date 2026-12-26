@@ -591,5 +591,12 @@ video {
 
 
 
+/* Reserve the mobile landing artwork's space while it loads. */
+@media (max-width: 900px) {
+  .landing-scene {
+    aspect-ratio: 941 / 1672;
+  }
+}
+
 
 
