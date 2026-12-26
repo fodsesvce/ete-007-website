@@ -32,12 +32,11 @@ export default function TracksSection() {
           </h2>
 
           <p className="ete-tracks-intro">
-            Five domains. Fifteen challenges. One opportunity to build
-            something meaningful.
+            Ten tracks. One opportunity to build something meaningful.
           </p>
 
           <p className="ete-tracks-instruction">
-            SELECT A VOLUME TO ACCESS ITS PROBLEM STATEMENTS
+            SELECT A VOLUME TO EXPLORE THE TRACK
           </p>
         </header>
 

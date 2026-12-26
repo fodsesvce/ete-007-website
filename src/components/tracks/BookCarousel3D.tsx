@@ -168,7 +168,7 @@ export default function BookCarousel3D({
             ? availableHeight / BOOK_HEIGHT
             : 1
 
-        layoutScale = Math.min(1, widthScale, heightScale)
+        layoutScale = Math.min(1, Math.max(0.7, widthScale), heightScale)
       }
 
       wrapperRefs.current.forEach((element, index) => {

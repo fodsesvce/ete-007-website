@@ -53,8 +53,6 @@ export default function BookReadingView({
     )
   }
 
-  if (!problem) return null
-
   return createPortal(
     <div
       className="ete-reading-overlay"
@@ -100,6 +98,8 @@ export default function BookReadingView({
         <div className="ete-reading-layout">
           {/* LEFT: PROBLEM DOSSIER */}
           <div className="ete-reading-left">
+            {problem ? (
+            <>
             <div className="ete-reading-paper">
               <div className="ete-reading-paper-top">
                 <div className="ete-reading-paper-label">
@@ -198,10 +198,15 @@ export default function BookReadingView({
               </button>
             </div>
 
-            <p className="ete-reading-disclaimer">
-              Illustrative demo problem statements. Official ETE 007 problem
-              statements will be announced by the organisers.
-            </p>
+            </>
+            ) : (
+              <div className="ete-reading-paper">
+                <div className="ete-reading-problem">
+                  <h3>Problem statements</h3>
+                  <p>Problem statements will be shared here when available.</p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* RIGHT: SELECTED TRACK BOOK — DESKTOP ONLY */}
