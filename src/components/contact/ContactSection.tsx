@@ -42,7 +42,7 @@ export default function ContactSection() {
             <div>
               <span className="contact-file-label">01 / OPEN A CHANNEL</span>
               <h3>Get in touch</h3>
-              <p>Official channels for event enquiries and participant support will be listed here.</p>
+              <p>Questions about the event? Send us a message or email our team.</p>
             </div>
             <div className="contact-channels">
               {channels.map(({ icon: Icon, label }) => (
@@ -50,7 +50,7 @@ export default function ContactSection() {
                   <div className="contact-channel-icon"><Icon size={17} aria-hidden="true" /></div>
                   <div>
                     <span className="contact-file-label">{label}</span>
-                    <p>Contact details coming soon.</p>
+                    <p>{label === 'EVENT ENQUIRIES' ? <a href="mailto:fodse@svce.ac.in">fodse@svce.ac.in</a> : 'Contact details coming soon.'}</p>
                   </div>
                 </div>
               ))}
@@ -62,37 +62,40 @@ export default function ContactSection() {
               <span className="contact-file-label">02 / MESSAGE DOSSIER</span>
               <h3>Send a message</h3>
               <p id="contact-form-notice" className="contact-form-notice">
-                This form is not connected yet. Messages cannot be sent.
+                Send your enquiry to the ETE 007 team.
               </p>
             </div>
             <FormDots />
             <form
               className="contact-form"
               aria-describedby="contact-form-notice"
-              onSubmit={(event) => event.preventDefault()}
+              action="https://formsubmit.co/fodse@svce.ac.in"
+              method="POST"
             >
               <div className="contact-field-row">
                 <div className="contact-field">
                   <label htmlFor="contact-name">Full name</label>
-                  <input id="contact-name" name="name" autoComplete="name" placeholder="Your full name" />
+                  <input id="contact-name" name="name" required maxLength={120} autoComplete="name" placeholder="Your full name" />
                 </div>
                 <div className="contact-field">
                   <label htmlFor="contact-company">Company / institution</label>
-                  <input id="contact-company" name="company" autoComplete="organization" placeholder="Your organisation (optional)" />
+                  <input id="contact-company" name="company" maxLength={160} autoComplete="organization" placeholder="Your organisation (optional)" />
                 </div>
               </div>
               <div className="contact-field">
                 <label htmlFor="contact-email">Email address</label>
-                <input id="contact-email" name="email" type="email" autoComplete="email" placeholder="Your email address" />
+                <input id="contact-email" name="email" type="email" required maxLength={254} autoComplete="email" placeholder="Your email address" />
               </div>
               <div className="contact-field">
                 <label htmlFor="contact-message">Message</label>
-                <textarea id="contact-message" name="message" rows={3} placeholder="Type your message here" />
+                <textarea id="contact-message" name="message" required maxLength={4000} rows={3} placeholder="Type your message here" />
               </div>
-              <button className="contact-submit" type="submit" disabled aria-describedby="contact-form-notice">
-                SUBMIT UNAVAILABLE <ArrowRight size={16} aria-hidden="true" />
+              <div className="contact-honeypot" aria-hidden="true"><label htmlFor="contact-website">Website</label><input id="contact-website" name="_honey" tabIndex={-1} autoComplete="off" /></div>
+              <input type="hidden" name="_subject" value="ETE 007 website enquiry" />
+              <button className="contact-submit" type="submit">
+                SEND MESSAGE <ArrowRight size={16} aria-hidden="true" />
               </button>
-              <p className="contact-local-note">Nothing entered here is sent or saved by this website.</p>
+              <p className="contact-local-note">Your message will be submitted securely through FormSubmit.</p>
             </form>
           </motion.div>
         </div>

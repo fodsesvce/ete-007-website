@@ -16,6 +16,7 @@ import RegistrationPage from './components/registration/RegistrationPage'
 
 
 import './App.css'
+import './site-footer.css'
 
 const GallerySection = lazy(() => import('./components/gallery/GallerySection'))
 
@@ -57,27 +58,30 @@ const navigation = [
 function App() {
   if (window.location.pathname.replace(/\/$/, '') === '/register') return <RegistrationPage />
   const [menuOpen, setMenuOpen] = useState(false)
-  // Restore direct section links after React has mounted the target elements.
+  // Store section navigation in browser history so Back retraces visited sections.
   useEffect(() => {
-    const id = window.location.hash.slice(1)
-    if (navigation.some(item => item.toLowerCase() === id)) {
-      const frame = requestAnimationFrame(() => {
+    const showCurrentSection = () => {
+      const id = window.location.hash.slice(1)
+      if (navigation.some(item => item.toLowerCase() === id)) {
         document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' })
-      })
-      return () => cancelAnimationFrame(frame)
+      } else if (!id || id === 'home') {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+      }
+      setMenuOpen(false)
     }
-
-    // Browsers may restore a prior scroll position on reload. A fresh home
-    // visit without a section hash must start at the landing hero.
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    const frame = requestAnimationFrame(showCurrentSection)
+    window.addEventListener('popstate', showCurrentSection)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('popstate', showCurrentSection) }
   }, [])
-  // Navigate to a website section.
   const scrollToSection = (section: string) => {
-    document.getElementById(section.toLowerCase())?.scrollIntoView({
+    const id = section.toLowerCase()
+    const target = document.getElementById(id)
+    if (!target) return
+    if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`)
+    target.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start',
     })
-
     setMenuOpen(false)
   }
 
@@ -97,8 +101,7 @@ function App() {
             aria-label="ETE 007 Home"
             onClick={(event) => {
               event.preventDefault()
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-              setMenuOpen(false)
+              scrollToSection('home')
             }}
           >
             <div className="brand-logo">
@@ -213,6 +216,8 @@ function App() {
             return <FaqSection key={item} />
           }
 
+          if (item === 'REGISTER') return null
+
           return (
             <section
               className="placeholder-section"
@@ -232,6 +237,15 @@ function App() {
           )
         })}
 
+        <footer className="site-footer" aria-label="Site footer">
+          <div className="site-footer-inner">
+            <div><a className="site-footer-brand" href="#home">ETE <span>007</span></a><p>Ease The Error <span>/</span> 7th Edition</p></div>
+            <nav className="site-footer-nav" aria-label="Footer navigation">
+              <a href="#about" onClick={(event) => { event.preventDefault(); scrollToSection('about') }}>ABOUT</a><a href="#tracks" onClick={(event) => { event.preventDefault(); scrollToSection('tracks') }}>TRACKS</a><a href="#gallery" onClick={(event) => { event.preventDefault(); scrollToSection('gallery') }}>GALLERY</a><a href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection('contact') }}>CONTACT</a><a href="/register">REGISTER</a>
+            </nav>
+          </div>
+          <div className="site-footer-bottom"><span>FODSE / SVCE</span><span>ETE 007 — EASE THE ERROR</span></div>
+        </footer>
       </main>
     </>
   )

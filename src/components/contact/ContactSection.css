@@ -123,3 +123,7 @@
 
 
 
+
+.contact-channel a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.contact-submit:not(:disabled){cursor:pointer;color:#e9d6ae}.contact-submit:not(:disabled):hover{background:rgba(197,164,93,.22)}
+.contact-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
