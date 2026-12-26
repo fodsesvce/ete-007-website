@@ -334,6 +334,7 @@ export default function TimelineSection() {
   const [currentFrame, setCurrentFrame] = useState(1)
   const [activePhase, setActivePhase] = useState(-1)
   const [isPlaying, setIsPlaying] = useState(false)
+  const [loadingDirection, setLoadingDirection] = useState<'left' | 'right' | null>(null)
 
   const imageRef = useRef<HTMLImageElement>(null)
 
@@ -353,7 +354,7 @@ export default function TimelineSection() {
     ? null
     : phases[activePhase]
 
-  const isBusy = isPlaying
+  const isBusy = isPlaying || loadingDirection !== null
 
   // --------------------------------------------------
   // SCREEN SIZE DETECTION
@@ -384,6 +385,7 @@ export default function TimelineSection() {
       setIsMobile(mobile)
       setCurrentFrame(frame)
       setIsPlaying(false)
+      setLoadingDirection(null)
     }
 
     updateScreenSize()
@@ -444,12 +446,14 @@ export default function TimelineSection() {
     const direction = endFrame >= startFrame ? 1 : -1
 
     setIsPlaying(true)
+    setLoadingDirection(direction > 0 ? 'right' : 'left')
     setActivePhase(nextPhase)
 
     if (startFrame === endFrame) {
       currentFrameRef.current = endFrame
       setCurrentFrame(endFrame)
       setIsPlaying(false)
+      setLoadingDirection(null)
       isBusyRef.current = false
       return
     }
@@ -477,6 +481,8 @@ export default function TimelineSection() {
       )
 
       if (transitionId !== transitionIdRef.current) return
+
+      setLoadingDirection(null)
 
       if (loadedFrames.some((loaded) => !loaded)) {
         console.warn('Some timeline frames could not be loaded.')
@@ -569,6 +575,7 @@ export default function TimelineSection() {
 
       if (transitionId === transitionIdRef.current) {
         setIsPlaying(false)
+        setLoadingDirection(null)
         isBusyRef.current = false
       }
     }
@@ -584,6 +591,7 @@ export default function TimelineSection() {
     // Move from the intro to Phase 01.
     if (isIntro) {
       isBusyRef.current = true
+      setLoadingDirection('right')
 
       const firstFrame = phases[0].frame
       const transitionId = ++transitionIdRef.current
@@ -612,6 +620,7 @@ export default function TimelineSection() {
         setActivePhase(0)
       } finally {
         if (transitionId === transitionIdRef.current) {
+          setLoadingDirection(null)
           isBusyRef.current = false
         }
       }
@@ -740,27 +749,29 @@ export default function TimelineSection() {
         </div>
       </div>
 
-      {!isIntro && (
+      {(!isIntro || loadingDirection === 'left') && (
         <button
           type="button"
           className="timeline-arrow timeline-arrow-left"
           onClick={goToPrevious}
           disabled={isBusy}
-          aria-label="Previous timeline phase"
+          aria-label={loadingDirection === 'left' ? 'Loading previous timeline phase' : 'Previous timeline phase'}
+          aria-busy={loadingDirection === 'left'}
         >
-          <ChevronLeft size={27} strokeWidth={1.5} />
+          {loadingDirection === 'left' ? <span className="timeline-arrow-spinner" aria-hidden="true" /> : <ChevronLeft size={27} strokeWidth={1.5} />}
         </button>
       )}
 
-      {activePhase < phases.length - 1 && (
+      {(activePhase < phases.length - 1 || loadingDirection === 'right') && (
         <button
           type="button"
           className="timeline-arrow timeline-arrow-right"
           onClick={goToNext}
           disabled={isBusy}
-          aria-label="Next timeline phase"
+          aria-label={loadingDirection === 'right' ? 'Loading next timeline phase' : 'Next timeline phase'}
+          aria-busy={loadingDirection === 'right'}
         >
-          <ChevronRight size={27} strokeWidth={1.5} />
+          {loadingDirection === 'right' ? <span className="timeline-arrow-spinner" aria-hidden="true" /> : <ChevronRight size={27} strokeWidth={1.5} />}
         </button>
       )}
 
