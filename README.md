@@ -77,3 +77,15 @@ export default defineConfig([
 
 Website assets are optimized for faster loading
 The Contact section and mobile startup have been updated.
+
+
+
+## Team Registration
+
+ETE 007 supports team registration for five or six members, including the
+team leader. Each team submits its member details and a project abstract.
+
+- Supported abstract formats: PDF, PPT, and PPTX
+- Maximum abstract size: 20 MB
+- Registration details are stored in Supabase.
+- Abstracts are stored in a private Supabase Storage bucket.
