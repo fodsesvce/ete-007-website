@@ -1,3 +1,4 @@
+import { useRef, useState, type FormEvent } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Headphones, Mail, Phone } from 'lucide-react'
 import useContactReducedMotion from './useContactReducedMotion'
@@ -14,6 +15,34 @@ function FormDots() {
 }
 
 export default function ContactSection() {
+  const [sending, setSending] = useState(false)
+  const [status, setStatus] = useState('')
+  const inFlight = useRef(false)
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (inFlight.current) return
+    const form = event.currentTarget
+    const values = new FormData(form)
+    inFlight.current = true
+    setSending(true)
+    setStatus('')
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/fodse@svce.ac.in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(Object.fromEntries(values.entries())),
+      })
+      const result = await response.json()
+      if (!response.ok || (result.success !== true && result.success !== 'true')) throw new Error('Submission failed')
+      form.reset()
+      setStatus('Message submitted successfully.')
+    } catch {
+      setStatus('Unable to send your message. Please try again or email fodse@svce.ac.in.')
+    } finally {
+      inFlight.current = false
+      setSending(false)
+    }
+  }
   const reducedMotion = useContactReducedMotion()
   const reveal = (delay: number) => ({
     initial: reducedMotion ? false as const : { opacity: 0, y: 18 },
@@ -69,8 +98,7 @@ export default function ContactSection() {
             <form
               className="contact-form"
               aria-describedby="contact-form-notice"
-              action="https://formsubmit.co/fodse@svce.ac.in"
-              method="POST"
+              onSubmit={submit}
             >
               <div className="contact-field-row">
                 <div className="contact-field">
@@ -92,10 +120,10 @@ export default function ContactSection() {
               </div>
               <div className="contact-honeypot" aria-hidden="true"><label htmlFor="contact-website">Website</label><input id="contact-website" name="_honey" tabIndex={-1} autoComplete="off" /></div>
               <input type="hidden" name="_subject" value="ETE 007 website enquiry" />
-              <button className="contact-submit" type="submit">
-                SEND MESSAGE <ArrowRight size={16} aria-hidden="true" />
+              <button className="contact-submit" type="submit" disabled={sending}>
+                {sending ? 'SENDING...' : 'SEND MESSAGE'} <ArrowRight size={16} aria-hidden="true" />
               </button>
-              <p className="contact-local-note">Your message will be submitted securely through FormSubmit.</p>
+              <p className="contact-local-note" role="status" aria-live="polite">{status}</p>
             </form>
           </motion.div>
         </div>
