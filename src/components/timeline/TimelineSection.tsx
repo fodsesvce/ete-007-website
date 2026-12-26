@@ -26,23 +26,22 @@ const desktopPhases = [
     number: '03',
     frame: 137,
     label: 'PHASE 03',
-    title: 'FINALISTS ANNOUNCED',
-    description: 'Shortlisted finalists are announced.',
+    title: 'ONLINE SCREENING',
+    description: 'Online screening takes place.',
   },
   {
     number: '04',
     frame: 187,
     label: 'PHASE 04',
-    title: 'THE HACKATHON BEGINS',
-    description: 'Commencement of the 24-hour hackathon.',
+    title: 'ROUND 1 RESULTS ANNOUNCED',
+    description: 'Round 1 results are announced.',
   },
   {
     number: '05',
     frame: 238,
     label: 'PHASE 05',
-    title: 'MISSION COMPLETE',
-    description:
-      'The hackathon concludes, followed by the awards ceremony.',
+    title: 'HACKATHON BEGINS',
+    description: 'The 24-hour hackathon begins.',
   },
 ]
 
@@ -65,23 +64,22 @@ const mobilePhases = [
     number: '03',
     frame: 134,
     label: 'PHASE 03',
-    title: 'FINALISTS ANNOUNCED',
-    description: 'Shortlisted finalists are announced.',
+    title: 'ONLINE SCREENING',
+    description: 'Online screening takes place.',
   },
   {
     number: '04',
     frame: 187,
     label: 'PHASE 04',
-    title: 'THE HACKATHON BEGINS',
-    description: 'Commencement of the 24-hour hackathon.',
+    title: 'ROUND 1 RESULTS ANNOUNCED',
+    description: 'Round 1 results are announced.',
   },
   {
     number: '05',
     frame: 243,
     label: 'PHASE 05',
-    title: 'MISSION COMPLETE',
-    description:
-      'The hackathon concludes, followed by the awards ceremony.',
+    title: 'HACKATHON BEGINS',
+    description: 'The 24-hour hackathon begins.',
   },
 ]
 
@@ -447,11 +445,10 @@ export default function TimelineSection() {
 
     setIsPlaying(true)
     setLoadingDirection(direction > 0 ? 'right' : 'left')
-    setActivePhase(nextPhase)
-
     if (startFrame === endFrame) {
       currentFrameRef.current = endFrame
       setCurrentFrame(endFrame)
+      setActivePhase(nextPhase)
       setIsPlaying(false)
       setLoadingDirection(null)
       isBusyRef.current = false
@@ -570,6 +567,7 @@ export default function TimelineSection() {
 
       currentFrameRef.current = finalFrame
       setCurrentFrame(finalFrame)
+      if (finalFrame === endFrame) setActivePhase(nextPhase)
     } finally {
       unpinFrames()
 
