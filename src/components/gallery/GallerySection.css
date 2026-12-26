@@ -313,3 +313,34 @@
 
 
 
+
+/* A non-interactive guide for exploring the gallery on a touch screen. */
+.gallery-mobile-hint { display: none; }
+@media (max-width: 767px) {
+  .gallery-mobile-hint {
+    position: absolute;
+    z-index: 3;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 10px 15px;
+    border: 1px solid rgba(210, 180, 120, .3);
+    border-radius: 999px;
+    background: rgba(13, 14, 15, .78);
+    color: #e6d5b1;
+    box-shadow: 0 0 20px rgba(208, 173, 105, .1);
+    font: 10px/1.4 'IBM Plex Mono', monospace;
+    letter-spacing: .06em;
+    text-align: center;
+    pointer-events: none;
+  }
+  .gallery-mobile-hint-arrows { color: #d6b778; font: 20px/1 Georgia, serif; white-space: nowrap; }
+  .gallery-mobile-hint-arrows span { font: 15px/1 Arial, sans-serif; }
+  .gallery-mobile-hint b { color: #b99458; }
+}

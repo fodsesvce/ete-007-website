@@ -1,4 +1,4 @@
-﻿
+
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -217,34 +217,97 @@ function createBoardTexture(collection: string, number: number, total: number) {
 }
 
 function createWallTexture(angles: number[]) {
-  const { canvas, context: ctx } = makeCanvas(2048, 256)
-  const gradient = ctx.createLinearGradient(0, 0, 0, 256)
-
-  gradient.addColorStop(0, '#090a0d')
-  gradient.addColorStop(0.45, '#25252a')
-  gradient.addColorStop(1, '#0b0d10')
-
-  ctx.fillStyle = gradient
+  // Baked lighting and texture keep the museum walls lightweight on mobile.
+  const { canvas, context: ctx } = makeCanvas(2048, 512)
+  const wall = ctx.createLinearGradient(0, 0, 0, canvas.height)
+  wall.addColorStop(0, '#272728')
+  wall.addColorStop(0.16, '#393735')
+  wall.addColorStop(0.52, '#48453f')
+  wall.addColorStop(0.83, '#393733')
+  wall.addColorStop(1, '#222223')
+  ctx.fillStyle = wall
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-  ctx.strokeStyle = 'rgba(197,164,93,0.18)'
-  ctx.lineWidth = 2
-  ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24)
+  // Fine plaster grain, deterministic to avoid flicker and extra downloads.
+  for (let i = 0; i < 24000; i++) {
+    const x = (i * 173 + Math.floor(i / 23) * 53) % canvas.width
+    const y = (i * 97 + Math.floor(i / 17) * 31) % canvas.height
+    ctx.fillStyle = i % 2 ? 'rgba(244,236,216,0.018)' : 'rgba(0,0,0,0.035)'
+    ctx.fillRect(x, y, 2, 1)
+  }
 
+  // Subtle spotlit pools are painted onto the walls instead of using many GPU lights.
   for (const angle of angles) {
     const x = ((angle / TAU) * canvas.width + canvas.width) % canvas.width
-    const glow = ctx.createRadialGradient(x, 110, 5, x, 110, 190)
-
-    glow.addColorStop(0, 'rgba(197,164,93,0.28)')
-    glow.addColorStop(1, 'rgba(197,164,93,0)')
-
-    ctx.fillStyle = glow
-    ctx.fillRect(x - 190, 0, 380, 256)
+    for (const offset of [-canvas.width, 0, canvas.width]) {
+      const glow = ctx.createRadialGradient(x + offset, 115, 4, x + offset, 180, 175)
+      glow.addColorStop(0, 'rgba(224,196,148,0.17)')
+      glow.addColorStop(0.55, 'rgba(217,186,138,0.055)')
+      glow.addColorStop(1, 'rgba(217,186,138,0)')
+      ctx.fillStyle = glow
+      ctx.fillRect(x + offset - 175, 0, 350, 355)
+    }
   }
+
+  // Quiet architectural rails and a darker skirting line.
+  ctx.fillStyle = 'rgba(218,198,157,0.13)'
+  ctx.fillRect(0, 22, canvas.width, 2)
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'
+  ctx.fillRect(0, 467, canvas.width, 45)
+  ctx.fillStyle = 'rgba(198,173,127,0.18)'
+  ctx.fillRect(0, 467, canvas.width, 2)
 
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.wrapS = THREE.RepeatWrapping
+  texture.anisotropy = 2
+  return texture
+}
+
+function createFloorTexture() {
+  const { canvas, context: ctx } = makeCanvas(1024, 1024)
+  ctx.fillStyle = '#363532'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+  // Fine stone grain is baked once, so it adds no image downloads or lights.
+  for (let i = 0; i < 32000; i++) {
+    const x = (i * 173 + Math.floor(i / 71) * 19) % canvas.width
+    const y = (i * 97 + Math.floor(i / 43) * 53) % canvas.height
+    ctx.fillStyle = i % 2 ? 'rgba(226,215,190,0.035)' : 'rgba(0,0,0,0.06)'
+    ctx.fillRect(x, y, 2, 1)
+  }
+  ctx.strokeStyle = 'rgba(8,8,8,0.22)'
+  ctx.lineWidth = 2
+  for (let p = 0; p <= canvas.width; p += 256) {
+    ctx.beginPath()
+    ctx.moveTo(p, 0)
+    ctx.lineTo(p, canvas.height)
+    ctx.moveTo(0, p)
+    ctx.lineTo(canvas.width, p)
+    ctx.stroke()
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 2
+  return texture
+}
+
+function createCeilingTexture() {
+  const { canvas, context: ctx } = makeCanvas(512, 512)
+  const gradient = ctx.createRadialGradient(256, 256, 10, 256, 256, 360)
+  gradient.addColorStop(0, '#383735')
+  gradient.addColorStop(0.7, '#2c2c2b')
+  gradient.addColorStop(1, '#242424')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  for (let i = 0; i < 7000; i++) {
+    const x = (i * 131 + Math.floor(i / 29) * 13) % canvas.width
+    const y = (i * 79 + Math.floor(i / 17) * 41) % canvas.height
+    ctx.fillStyle = i % 2 ? 'rgba(235,220,190,0.018)' : 'rgba(0,0,0,0.025)'
+    ctx.fillRect(x, y, 2, 1)
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 2
   return texture
 }
@@ -355,10 +418,9 @@ const [webglError, setWebglError] = useState(false)
 
       const floor = addMesh(
         new THREE.RingGeometry(INNER_RADIUS, OUTER_RADIUS, 160),
-        new THREE.MeshStandardMaterial({
-          color: '#29282b',
-          roughness: 0.92,
-          metalness: 0.06,
+        // Baked surface colour avoids the near-black result of an unlit floor.
+        new THREE.MeshBasicMaterial({
+          map: trackTexture(createFloorTexture()),
           side: THREE.DoubleSide,
         }),
       )
@@ -376,6 +438,23 @@ const [webglError, setWebglError] = useState(false)
         )
         ring.rotation.x = -Math.PI / 2
         ring.position.y = 0.015
+      }
+
+      // A real ceiling surface and inset trim complete the gallery enclosure.
+      const ceiling = addMesh(
+        new THREE.RingGeometry(INNER_RADIUS, OUTER_RADIUS, 160),
+        new THREE.MeshBasicMaterial({ map: trackTexture(createCeilingTexture()), side: THREE.DoubleSide }),
+      )
+      ceiling.rotation.x = Math.PI / 2
+      ceiling.position.y = 7
+
+      for (const radius of [INNER_RADIUS + 0.35, OUTER_RADIUS - 0.35]) {
+        const trim = addMesh(
+          new THREE.RingGeometry(radius - 0.035, radius + 0.035, 160),
+          new THREE.MeshBasicMaterial({ color: '#a1844e', transparent: true, opacity: 0.48, side: THREE.DoubleSide }),
+        )
+        trim.rotation.x = Math.PI / 2
+        trim.position.y = 6.98
       }
 
       // IMPORTANT: use the independent count for each circular wall.
@@ -429,6 +508,11 @@ const [webglError, setWebglError] = useState(false)
         side: THREE.DoubleSide,
       }))
 
+      const lampGeometry = trackGeometry(new THREE.CircleGeometry(0.16, 16))
+      const lampMaterial = trackMaterial(new THREE.MeshBasicMaterial({ color: '#f4d49a', side: THREE.DoubleSide }))
+      const lampTrimGeometry = trackGeometry(new THREE.RingGeometry(0.16, 0.23, 16))
+      const lampTrimMaterial = trackMaterial(new THREE.MeshBasicMaterial({ color: '#8c774e', side: THREE.DoubleSide }))
+
       const addSpot = (angle: number, radius: number) => {
         const spot = new THREE.Mesh(spotGeometry, spotMaterial)
         spot.rotation.x = -Math.PI / 2
@@ -438,6 +522,19 @@ const [webglError, setWebglError] = useState(false)
           Math.cos(angle) * radius,
         )
         scene.add(spot)
+
+        // The small warm downlight is geometry, not a per-picture dynamic light.
+        const fixtureRadius = radius > 22 ? radius - 0.9 : radius + 0.9
+        const x = Math.sin(angle) * fixtureRadius
+        const z = Math.cos(angle) * fixtureRadius
+        const lamp = new THREE.Mesh(lampGeometry, lampMaterial)
+        lamp.rotation.x = Math.PI / 2
+        lamp.position.set(x, 6.97, z)
+        scene.add(lamp)
+        const rim = new THREE.Mesh(lampTrimGeometry, lampTrimMaterial)
+        rim.rotation.x = Math.PI / 2
+        rim.position.set(x, 6.96, z)
+        scene.add(rim)
       }
 
       const clickablePrints: {
@@ -498,6 +595,11 @@ const [webglError, setWebglError] = useState(false)
         roughness: 0.75,
       }))
       const printGeometry = trackGeometry(new THREE.PlaneGeometry(3.43, 2.33))
+      const goldFrameMaterial = trackMaterial(new THREE.MeshStandardMaterial({
+        color: '#b09660', metalness: 0.65, roughness: 0.4,
+      }))
+      const horizontalTrim = trackGeometry(new THREE.BoxGeometry(3.57, 0.035, 0.025))
+      const verticalTrim = trackGeometry(new THREE.BoxGeometry(0.035, 2.43, 0.025))
 
       const hangArtwork = (
         artwork: GalleryArtwork,
@@ -519,7 +621,18 @@ const [webglError, setWebglError] = useState(false)
         const print = new THREE.Mesh(printGeometry, printMaterial)
 
         print.position.z = 0.071
+        // Keep the print as child 1: asynchronous texture replacement relies on it.
         group.add(frame, print)
+        for (const y of [-1.21, 1.21]) {
+          const trim = new THREE.Mesh(horizontalTrim, goldFrameMaterial)
+          trim.position.set(0, y, 0.08)
+          group.add(trim)
+        }
+        for (const x of [-1.77, 1.77]) {
+          const trim = new THREE.Mesh(verticalTrim, goldFrameMaterial)
+          trim.position.set(x, 0, 0.08)
+          group.add(trim)
+        }
 
         group.position.set(
           Math.sin(angle) * radius,
@@ -997,6 +1110,11 @@ const [webglError, setWebglError] = useState(false)
         <div className="gallery-scene-overlay">
           <span>ETE 007 — CLASSIFIED EXHIBITION</span>
           <span>DRAG / SCROLL TO EXPLORE</span>
+        </div>
+
+        <div className="gallery-mobile-hint" aria-label="Swipe left or right to explore. Tap a photo to view it.">
+          <span className="gallery-mobile-hint-arrows" aria-hidden="true">‹ <span>↔</span> ›</span>
+          <span>SWIPE LEFT OR RIGHT <b>·</b> TAP A PHOTO</span>
         </div>
 
         <button className="gallery-arrow gallery-arrow-left"
