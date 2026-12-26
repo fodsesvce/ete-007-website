@@ -1088,3 +1088,45 @@
     transform: translateY(-8px);
   }
 }
+/* Allow all ten track tabs to remain accessible on smaller screens. */
+.ete-track-selector {
+  justify-content: flex-start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.ete-track-tab { flex: 0 0 auto; }
+@media (max-width: 600px) {
+  .ete-track-selector { justify-content: flex-start; overflow-x: auto; }
+  .ete-track-tab { flex: 0 0 auto; min-height: 32px; padding: 6px 9px; font-size: 8px; }
+}
+
+/* Mobile: two rows of five track buttons. */
+@media (max-width: 600px) {
+  .ete-track-selector {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px 2px;
+    overflow: visible;
+    border: 0;
+  }
+
+  .ete-track-tab {
+    min-width: 0;
+    min-height: 36px;
+    padding: 4px 2px;
+    gap: 2px;
+    border: 1px solid rgba(197, 164, 93, 0.2);
+    font-size: clamp(5px, 1.55vw, 8px);
+    letter-spacing: 0;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .ete-track-tab:last-child {
+    border-right: 1px solid rgba(197, 164, 93, 0.2);
+  }
+
+  .ete-track-tab-number { flex-shrink: 0; }
+}

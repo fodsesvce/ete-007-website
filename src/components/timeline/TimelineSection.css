@@ -495,3 +495,22 @@
     transition: none;
   }
 }
+
+/* Show loading feedback inside the arrow without changing its size. */
+.timeline-arrow-spinner {
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: timeline-spinner-rotate 0.8s linear infinite;
+}
+
+@keyframes timeline-spinner-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-arrow-spinner { animation: none; }
+}

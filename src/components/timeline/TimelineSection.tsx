@@ -10,46 +10,45 @@ import './TimelineSection.css'
 const desktopPhases = [
   {
     number: '01',
-    frame: 1,
+    frame: 52,
     label: 'PHASE 01',
     title: 'ROUND 1 SUBMISSIONS OPEN',
     description: 'Round 1 submissions open.',
   },
   {
     number: '02',
-    frame: 47,
+    frame: 97,
     label: 'PHASE 02',
     title: 'ROUND 1 CONCLUDES',
     description: 'Conclusion of Round 1 submissions.',
   },
   {
     number: '03',
-    frame: 77,
+    frame: 137,
     label: 'PHASE 03',
-    title: 'FINALISTS ANNOUNCED',
-    description: 'Shortlisted finalists are announced.',
+    title: 'ONLINE SCREENING',
+    description: 'Online screening takes place.',
   },
   {
     number: '04',
-    frame: 110,
+    frame: 187,
     label: 'PHASE 04',
-    title: 'THE HACKATHON BEGINS',
-    description: 'Commencement of the 24-hour hackathon.',
+    title: 'ROUND 1 RESULTS ANNOUNCED',
+    description: 'Round 1 results are announced.',
   },
   {
     number: '05',
-    frame: 140,
+    frame: 238,
     label: 'PHASE 05',
-    title: 'MISSION COMPLETE',
-    description:
-      'The hackathon concludes, followed by the awards ceremony.',
+    title: 'HACKATHON BEGINS',
+    description: 'The 24-hour hackathon begins.',
   },
 ]
 
 const mobilePhases = [
   {
     number: '01',
-    frame: 62,
+    frame: 48,
     label: 'PHASE 01',
     title: 'ROUND 1 SUBMISSIONS OPEN',
     description: 'Round 1 submissions open.',
@@ -63,25 +62,24 @@ const mobilePhases = [
   },
   {
     number: '03',
-    frame: 160,
+    frame: 134,
     label: 'PHASE 03',
-    title: 'FINALISTS ANNOUNCED',
-    description: 'Shortlisted finalists are announced.',
+    title: 'ONLINE SCREENING',
+    description: 'Online screening takes place.',
   },
   {
     number: '04',
-    frame: 204,
+    frame: 187,
     label: 'PHASE 04',
-    title: 'THE HACKATHON BEGINS',
-    description: 'Commencement of the 24-hour hackathon.',
+    title: 'ROUND 1 RESULTS ANNOUNCED',
+    description: 'Round 1 results are announced.',
   },
   {
     number: '05',
-    frame: 249,
+    frame: 243,
     label: 'PHASE 05',
-    title: 'MISSION COMPLETE',
-    description:
-      'The hackathon concludes, followed by the awards ceremony.',
+    title: 'HACKATHON BEGINS',
+    description: 'The 24-hour hackathon begins.',
   },
 ]
 
@@ -89,8 +87,8 @@ const mobilePhases = [
 // CONFIGURATION
 // --------------------------------------------------
 
-const DESKTOP_INTRO_IMAGE = '/images/Timeline/start_frame.png'
-const MOBILE_INTRO_FRAME = 299
+const DESKTOP_INTRO_IMAGE = '/images/Timeline/ezgif-frame-001.webp'
+const MOBILE_INTRO_FRAME = 1
 
 const FRAME_RATE = 50
 const FRAME_INTERVAL = 1000 / FRAME_RATE
@@ -334,6 +332,7 @@ export default function TimelineSection() {
   const [currentFrame, setCurrentFrame] = useState(1)
   const [activePhase, setActivePhase] = useState(-1)
   const [isPlaying, setIsPlaying] = useState(false)
+  const [loadingDirection, setLoadingDirection] = useState<'left' | 'right' | null>(null)
 
   const imageRef = useRef<HTMLImageElement>(null)
 
@@ -353,7 +352,7 @@ export default function TimelineSection() {
     ? null
     : phases[activePhase]
 
-  const isBusy = isPlaying
+  const isBusy = isPlaying || loadingDirection !== null
 
   // --------------------------------------------------
   // SCREEN SIZE DETECTION
@@ -384,6 +383,7 @@ export default function TimelineSection() {
       setIsMobile(mobile)
       setCurrentFrame(frame)
       setIsPlaying(false)
+      setLoadingDirection(null)
     }
 
     updateScreenSize()
@@ -444,12 +444,13 @@ export default function TimelineSection() {
     const direction = endFrame >= startFrame ? 1 : -1
 
     setIsPlaying(true)
-    setActivePhase(nextPhase)
-
+    setLoadingDirection(direction > 0 ? 'right' : 'left')
     if (startFrame === endFrame) {
       currentFrameRef.current = endFrame
       setCurrentFrame(endFrame)
+      setActivePhase(nextPhase)
       setIsPlaying(false)
+      setLoadingDirection(null)
       isBusyRef.current = false
       return
     }
@@ -477,6 +478,8 @@ export default function TimelineSection() {
       )
 
       if (transitionId !== transitionIdRef.current) return
+
+      setLoadingDirection(null)
 
       if (loadedFrames.some((loaded) => !loaded)) {
         console.warn('Some timeline frames could not be loaded.')
@@ -564,11 +567,13 @@ export default function TimelineSection() {
 
       currentFrameRef.current = finalFrame
       setCurrentFrame(finalFrame)
+      if (finalFrame === endFrame) setActivePhase(nextPhase)
     } finally {
       unpinFrames()
 
       if (transitionId === transitionIdRef.current) {
         setIsPlaying(false)
+        setLoadingDirection(null)
         isBusyRef.current = false
       }
     }
@@ -584,6 +589,7 @@ export default function TimelineSection() {
     // Move from the intro to Phase 01.
     if (isIntro) {
       isBusyRef.current = true
+      setLoadingDirection('right')
 
       const firstFrame = phases[0].frame
       const transitionId = ++transitionIdRef.current
@@ -612,6 +618,7 @@ export default function TimelineSection() {
         setActivePhase(0)
       } finally {
         if (transitionId === transitionIdRef.current) {
+          setLoadingDirection(null)
           isBusyRef.current = false
         }
       }
@@ -740,27 +747,29 @@ export default function TimelineSection() {
         </div>
       </div>
 
-      {!isIntro && (
+      {(!isIntro || loadingDirection === 'left') && (
         <button
           type="button"
           className="timeline-arrow timeline-arrow-left"
           onClick={goToPrevious}
           disabled={isBusy}
-          aria-label="Previous timeline phase"
+          aria-label={loadingDirection === 'left' ? 'Loading previous timeline phase' : 'Previous timeline phase'}
+          aria-busy={loadingDirection === 'left'}
         >
-          <ChevronLeft size={27} strokeWidth={1.5} />
+          {loadingDirection === 'left' ? <span className="timeline-arrow-spinner" aria-hidden="true" /> : <ChevronLeft size={27} strokeWidth={1.5} />}
         </button>
       )}
 
-      {activePhase < phases.length - 1 && (
+      {(activePhase < phases.length - 1 || loadingDirection === 'right') && (
         <button
           type="button"
           className="timeline-arrow timeline-arrow-right"
           onClick={goToNext}
           disabled={isBusy}
-          aria-label="Next timeline phase"
+          aria-label={loadingDirection === 'right' ? 'Loading next timeline phase' : 'Next timeline phase'}
+          aria-busy={loadingDirection === 'right'}
         >
-          <ChevronRight size={27} strokeWidth={1.5} />
+          {loadingDirection === 'right' ? <span className="timeline-arrow-spinner" aria-hidden="true" /> : <ChevronRight size={27} strokeWidth={1.5} />}
         </button>
       )}
 
