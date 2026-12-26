@@ -10,35 +10,35 @@ import './TimelineSection.css'
 const desktopPhases = [
   {
     number: '01',
-    frame: 1,
+    frame: 52,
     label: 'PHASE 01',
     title: 'ROUND 1 SUBMISSIONS OPEN',
     description: 'Round 1 submissions open.',
   },
   {
     number: '02',
-    frame: 47,
+    frame: 97,
     label: 'PHASE 02',
     title: 'ROUND 1 CONCLUDES',
     description: 'Conclusion of Round 1 submissions.',
   },
   {
     number: '03',
-    frame: 77,
+    frame: 137,
     label: 'PHASE 03',
     title: 'FINALISTS ANNOUNCED',
     description: 'Shortlisted finalists are announced.',
   },
   {
     number: '04',
-    frame: 110,
+    frame: 187,
     label: 'PHASE 04',
     title: 'THE HACKATHON BEGINS',
     description: 'Commencement of the 24-hour hackathon.',
   },
   {
     number: '05',
-    frame: 140,
+    frame: 238,
     label: 'PHASE 05',
     title: 'MISSION COMPLETE',
     description:
@@ -49,7 +49,7 @@ const desktopPhases = [
 const mobilePhases = [
   {
     number: '01',
-    frame: 62,
+    frame: 48,
     label: 'PHASE 01',
     title: 'ROUND 1 SUBMISSIONS OPEN',
     description: 'Round 1 submissions open.',
@@ -63,21 +63,21 @@ const mobilePhases = [
   },
   {
     number: '03',
-    frame: 160,
+    frame: 134,
     label: 'PHASE 03',
     title: 'FINALISTS ANNOUNCED',
     description: 'Shortlisted finalists are announced.',
   },
   {
     number: '04',
-    frame: 204,
+    frame: 187,
     label: 'PHASE 04',
     title: 'THE HACKATHON BEGINS',
     description: 'Commencement of the 24-hour hackathon.',
   },
   {
     number: '05',
-    frame: 249,
+    frame: 243,
     label: 'PHASE 05',
     title: 'MISSION COMPLETE',
     description:
@@ -89,8 +89,8 @@ const mobilePhases = [
 // CONFIGURATION
 // --------------------------------------------------
 
-const DESKTOP_INTRO_IMAGE = '/images/Timeline/start_frame.png'
-const MOBILE_INTRO_FRAME = 299
+const DESKTOP_INTRO_IMAGE = '/images/Timeline/ezgif-frame-001.webp'
+const MOBILE_INTRO_FRAME = 1
 
 const FRAME_RATE = 50
 const FRAME_INTERVAL = 1000 / FRAME_RATE
