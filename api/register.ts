@@ -74,7 +74,8 @@ export async function finish(config: Config, token: unknown, fetcher: typeof fet
   } finally { reader.releaseLock() }
   if (total !== intent.size) throw new Error('File size mismatch')
   const bytes = Buffer.concat(chunks, total)
-  const input = validateRegistration(intent.fields, { name: intent.name, mime: intent.mime, bytes })
+  // Existing signed uploads may have been prepared before the additional fields were introduced.
+  const input = validateRegistration(intent.fields, { name: intent.name, mime: intent.mime, bytes }, true)
   const row = { id: intent.id, team_name: input.teamName, team_size: input.teamSize, members: input.members, abstract_path: intent.path, abstract_original_name: intent.name }
   const insert = await fetcher(`${config.url}/rest/v1/registrations`, { method: 'POST', headers: { ...headers(config), 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) })
   if (!insert.ok) {

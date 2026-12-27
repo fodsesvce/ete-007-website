@@ -3,14 +3,14 @@ import { ArrowLeft, ArrowRight, Check, FileText, LockKeyhole, ShieldCheck, Uploa
 import * as tus from 'tus-js-client'
 import './RegistrationPage.css'
 
-type Member = { name: string; email: string; department: string; year: string; mobile: string }
-const empty = (): Member => ({ name: '', email: '', department: '', year: '', mobile: '' })
-const fieldLabels = { name: 'Full name', email: 'Email address', department: 'Department', year: 'Year of study', mobile: 'Mobile number' } as const
-const placeholders = { name: 'Enter full name', email: 'name@example.com', department: 'e.g. Computer Science', year: 'e.g. 3rd year', mobile: 'Enter mobile number' } as const
+type Member = { name: string; email: string; department: string; year: string; mobile: string; institution: string; district: string }
+const empty = (): Member => ({ name: '', email: '', department: '', year: '', mobile: '', institution: '', district: '' })
+const fieldLabels = { name: 'Full name', email: 'Email address', department: 'Department', year: 'Year of study', mobile: 'Mobile number', institution: 'Institution', district: 'District' } as const
+const placeholders = { name: 'Enter full name', email: 'name@example.com', department: 'e.g. Computer Science', year: 'e.g. 3rd year', mobile: 'Enter mobile number', institution: 'Enter institution name', district: 'Enter district' } as const
 const fallbackMime = (name: string) => name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : name.toLowerCase().endsWith('.ppt') ? 'application/vnd.ms-powerpoint' : name.toLowerCase().endsWith('.pptx') ? 'application/vnd.openxmlformats-officedocument.presentationml.presentation' : 'application/octet-stream'
 
 export default function RegistrationPage() {
-  const [size, setSize] = useState(5)
+  const [size, setSize] = useState(4)
   // Preserve the sixth member's details if the team size is changed temporarily.
   const [members, setMembers] = useState<Member[]>(() => Array.from({ length: 6 }, empty))
   const [teamName, setTeamName] = useState('')
@@ -116,7 +116,7 @@ export default function RegistrationPage() {
               <div className="reg-card-heading"><div className="reg-card-number">01</div><div><p className="reg-card-kicker">THE ROSTER</p><h2 id="team-heading">Team details</h2><p>Start by giving your team a name.</p></div><Users className="reg-heading-icon" size={20} aria-hidden="true" /></div>
               <div className="reg-team-grid">
                 <label className="reg-field">Team name <span className="reg-required">*</span><input required name="teamName" maxLength={120} value={teamName} onChange={(event) => setTeamName(event.target.value)} placeholder="Enter your team name" /></label>
-                <fieldset className="reg-size-field"><legend>Team size <span className="reg-required">*</span></legend><div className="reg-size-options">{[5, 6].map((option) => <label className={`reg-size-option ${size === option ? 'is-selected' : ''}`} key={option}><input type="radio" name="teamSize" value={option} checked={size === option} onChange={() => setSize(option)} /><span>{option} members</span>{size === option && <Check size={15} aria-hidden="true" />}</label>)}</div><small>Including the team leader</small></fieldset>
+                <fieldset className="reg-size-field"><legend>Team size <span className="reg-required">*</span></legend><div className="reg-size-options">{[4, 5, 6].map((option) => <label className={`reg-size-option ${size === option ? 'is-selected' : ''}`} key={option}><input type="radio" name="teamSize" value={option} checked={size === option} onChange={() => setSize(option)} /><span>{option} members</span>{size === option && <Check size={15} aria-hidden="true" />}</label>)}</div><small>Including the team leader</small></fieldset>
               </div>
             </section>
 
@@ -138,7 +138,7 @@ export default function RegistrationPage() {
             <p className="reg-footer-note"><LockKeyhole size={14} aria-hidden="true" /> Review your team details before submitting.</p>
           </form>
 
-          <aside className="reg-sidebar" aria-label="Registration summary"><div className="reg-summary"><p className="reg-card-kicker">MISSION DOSSIER <span>/ 007</span></p><h2>Registration<br /><em>briefing.</em></h2><p>Everything you need to complete your team’s entry.</p><div className="reg-summary-line" /><div className="reg-summary-item"><span>01</span><div><strong>Form your team</strong><small>5–6 members, including your leader</small></div></div><div className="reg-summary-item"><span>02</span><div><strong>Complete the roster</strong><small>Contact and academic details for all</small></div></div><div className="reg-summary-item"><span>03</span><div><strong>Attach your abstract</strong><small>PDF, PPT or PPTX · Up to 20 MB</small></div></div><div className="reg-summary-bottom"><ShieldCheck size={17} aria-hidden="true" /><span>ETE 007 <b> / </b> OPERATION: INNOVATION</span></div></div></aside>
+          <aside className="reg-sidebar" aria-label="Registration summary"><div className="reg-summary"><p className="reg-card-kicker">MISSION DOSSIER <span>/ 007</span></p><h2>Registration<br /><em>briefing.</em></h2><p>Everything you need to complete your team’s entry.</p><div className="reg-summary-line" /><div className="reg-summary-item"><span>01</span><div><strong>Form your team</strong><small>4–6 members, including your leader</small></div></div><div className="reg-summary-item"><span>02</span><div><strong>Complete the roster</strong><small>Contact and academic details for all</small></div></div><div className="reg-summary-item"><span>03</span><div><strong>Attach your abstract</strong><small>PDF, PPT or PPTX · Up to 20 MB</small></div></div><div className="reg-summary-bottom"><ShieldCheck size={17} aria-hidden="true" /><span>ETE 007 <b> / </b> OPERATION: INNOVATION</span></div></div></aside>
         </div>
         <footer className="reg-page-footer"><span>FODSE <b>/</b> SVCE</span><span>ETE 007 — EASE THE ERROR</span></footer>
       </div>

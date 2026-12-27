@@ -188,7 +188,7 @@ export default function AboutSection() {
                   <div className="fodse-facts">
                     <p>
                       <b aria-hidden="true">»</b>
-                      FORUM OF DATA SCIENCE ENTHUSIASTS
+                      Forum of Data Science Engineers
                     </p>
 
                     <p>
@@ -201,10 +201,6 @@ export default function AboutSection() {
                       MEMBERS: <strong>40+</strong>
                     </p>
 
-                    <p>
-                      <b aria-hidden="true">»</b>
-                      FOCUS: DS, ANALYTICS, ML, AI, STATISTICS
-                    </p>
                   </div>
                 </div>
 
@@ -277,9 +273,7 @@ export default function AboutSection() {
                 </div>
 
                 <p>
-                  Convert data into actionable insights. Build skills for a
-                  data-driven world, supported by faculty and industry
-                  professionals.
+                  Turning Data into Insight, One Idea at a Time
                 </p>
               </div>
             </div>
@@ -448,7 +442,7 @@ export default function AboutSection() {
         </footer>
 
         <div className="about-bottomline">
-          <span>FODSE — FORUM OF DATA SCIENCE ENTHUSIASTS</span>
+          <span>FODSE — Forum of Data Science Engineers</span>
           <span>CLASSIFIED // ETE 007</span>
         </div>
 
