@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import './GallerySection.css'
+import { startVisibleAnimation } from '../../lib/visibleAnimation'
 
 type GalleryArtwork = {
   title: string
@@ -63,7 +64,7 @@ const collections: GalleryArtwork[][] = collectionData.map((group) =>
       code: `${group.prefix}-${String(number).padStart(3, '0')}`,
       accent: group.accent,
       subtitle: group.subtitle,
-      image: `/images/gallery/${group.folder}/${group.imagePrefix}${number}.jpeg`,
+      image: `/images/gallery/${group.folder}/${group.imagePrefix}${number}.webp`,
     }
   }),
 )
@@ -348,7 +349,8 @@ const [webglError, setWebglError] = useState(false)
 
     let disposed = false
     let contextLost = false
-    let animationFrame = 0
+    let renderFailed = false
+    let animation: ReturnType<typeof startVisibleAnimation> | null = null
     let firstFrameRendered = false
     let renderer: THREE.WebGLRenderer | null = null
     let resizeObserver: ResizeObserver | null = null
@@ -567,20 +569,20 @@ const [webglError, setWebglError] = useState(false)
       }[] = []
 
       const textureLoader = new THREE.TextureLoader()
-      const textureQueue: Array<() => void> = []
+      const textureQueue: Array<{ priority: number; load: () => void }> = []
       const MAX_TEXTURE_LOADS = 4
       let activeTextureLoads = 0
 
       const drainTextureQueue = () => {
         while (!disposed && activeTextureLoads < MAX_TEXTURE_LOADS && textureQueue.length) {
           activeTextureLoads += 1
-          textureQueue.shift()?.()
+          textureQueue.shift()?.load()
         }
       }
 
       const getArtworkTexture = (artwork: GalleryArtwork) => {
         const placeholder = trackTexture(createPlaceholderTexture(artwork))
-        textureQueue.push(() => {
+        textureQueue.push({ priority: collectionNames.indexOf(artwork.collection), load: () => {
           const complete = () => {
             activeTextureLoads -= 1
             drainTextureQueue()
@@ -617,7 +619,7 @@ const [webglError, setWebglError] = useState(false)
             },
           )
           trackTexture(loadedTexture)
-        })
+        } })
         return placeholder
       }
 
@@ -749,6 +751,8 @@ const [webglError, setWebglError] = useState(false)
         )
       })
 
+      // Start with the inauguration collection on both walls.
+      textureQueue.sort((a, b) => a.priority - b.priority)
       drainTextureQueue()
 
       const raycaster = new THREE.Raycaster()
@@ -954,7 +958,7 @@ const [webglError, setWebglError] = useState(false)
       const onContextLost = (event: Event) => {
         event.preventDefault()
         contextLost = true
-        cancelAnimationFrame(animationFrame)
+        animation?.refresh()
         setWebglError(true)
         console.warn('ETE 007 gallery: WebGL context lost.')
       }
@@ -965,10 +969,6 @@ const [webglError, setWebglError] = useState(false)
       let lastRenderTime = 0
 
       const animate = (timestamp: number) => {
-        if (disposed || contextLost || document.hidden) return
-
-        animationFrame = requestAnimationFrame(animate)
-
         if (timestamp - lastRenderTime < FRAME_INTERVAL) return
 
         const delta = lastFrameTime
@@ -1029,8 +1029,8 @@ const [webglError, setWebglError] = useState(false)
           }
         } catch (error) {
           console.error('ETE 007 gallery rendering failed:', error)
+          renderFailed = true
           setWebglError(true)
-          cancelAnimationFrame(animationFrame)
         }
       }
 
@@ -1041,9 +1041,8 @@ const [webglError, setWebglError] = useState(false)
         setWebglError(false)
         resize()
 
-        lastFrameTime = 0
-        lastRenderTime = 0
-        animationFrame = requestAnimationFrame(animate)
+        renderFailed = false
+        animation?.refresh()
 
         console.info('ETE 007 gallery: WebGL context restored.')
       }
@@ -1058,26 +1057,18 @@ const [webglError, setWebglError] = useState(false)
       addListener(webglRenderer.domElement, 'wheel', onWheel, { passive: false })
       addListener(window, 'keydown', onKeyDown)
 
-      const onVisibilityChange = () => {
-        if (document.hidden) {
-          cancelAnimationFrame(animationFrame)
-        } else if (!contextLost && !disposed) {
-          lastFrameTime = 0
-          lastRenderTime = 0
-          animationFrame = requestAnimationFrame(animate)
-        }
-      }
-
-      addListener(document, 'visibilitychange', onVisibilityChange)
+      animation = startVisibleAnimation(
+        mount,
+        animate,
+        () => !contextLost && !renderFailed,
+        () => { lastFrameTime = 0; lastRenderTime = 0 },
+      )
 
       resizeObserver = new ResizeObserver(resize)
       resizeObserver.observe(mount)
 
       resize()
 
-      if (!document.hidden) {
-        animationFrame = requestAnimationFrame(animate)
-      }
     } catch (error) {
       console.error('ETE 007 gallery initialisation failed:', error)
       setWebglError(true)
@@ -1085,7 +1076,7 @@ const [webglError, setWebglError] = useState(false)
 
     return () => {
       disposed = true
-      cancelAnimationFrame(animationFrame)
+      animation?.dispose()
       resizeObserver?.disconnect()
 
       eventCleanup.forEach((cleanup) => cleanup())
