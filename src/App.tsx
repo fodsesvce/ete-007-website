@@ -5,6 +5,7 @@ import {
   Menu,
   X,
   ChevronRight,
+  Crosshair,
 } from 'lucide-react'
 
 import AboutSection from './components/about/AboutSection'
@@ -87,6 +88,9 @@ function App() {
 
   return (
     <>
+      <a className="register-cta register-cta-mobile" href="/register">
+        <span>REGISTER NOW</span><Crosshair size={16} aria-hidden="true" />
+      </a>
       <main className="ete-site">
 
         {/* =========================================
@@ -117,7 +121,7 @@ function App() {
           </a>
 
           <nav className="desktop-nav" aria-label="Main navigation">
-            {navigation.map((item) => (
+            {navigation.filter((item) => item !== 'REGISTER').map((item) => (
               <button
                 key={item}
                 onClick={() => item === 'REGISTER' ? window.location.assign('/register') : scrollToSection(item)}
@@ -128,6 +132,9 @@ function App() {
             ))}
           </nav>
 
+          <a className="register-cta register-cta-desktop" href="/register">
+            <span>REGISTER NOW</span><Crosshair size={19} aria-hidden="true" />
+          </a>
 
           <button
             className="mobile-menu-button"
