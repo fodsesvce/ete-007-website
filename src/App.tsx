@@ -15,6 +15,8 @@ import ContactSection from './components/contact/ContactSection'
 import FaqSection from './components/faq/FaqSection'
 import RegistrationPage from './components/registration/RegistrationPage'
 import GalleryErrorBoundary from './components/gallery/GalleryErrorBoundary'
+import useBackgroundMusic from './components/music/useBackgroundMusic'
+import MusicToggle from './components/music/MusicToggle'
 
 
 import './App.css'
@@ -74,6 +76,7 @@ const navigation = [
 function App() {
   if (window.location.pathname.replace(/\/$/, '') === '/register') return <RegistrationPage />
   const [menuOpen, setMenuOpen] = useState(false)
+  const music = useBackgroundMusic()
   // Store section navigation in browser history so Back retraces visited sections.
   useEffect(() => {
     const showCurrentSection = () => {
@@ -103,6 +106,8 @@ function App() {
 
   return (
     <>
+      <audio ref={music.audioRef} src="/audio/ete-background.mp3" loop preload="none"
+        onPlay={music.onPlay} onPause={music.onPause} onError={music.onError} />
       <main className="ete-site">
 
         {/* =========================================
@@ -144,19 +149,22 @@ function App() {
             ))}
           </nav>
 
-          <a className="register-cta register-cta-desktop" href="/register">
-            <span>REGISTER NOW</span><Crosshair size={19} aria-hidden="true" />
-          </a>
-
-          <button
-            className="mobile-menu-button"
-            onClick={() => setMenuOpen((previous) => !previous)}
-            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-          >
-            {menuOpen ? <X /> : <Menu />}
-          </button>
+          <div className="navbar-actions">
+            <a className="register-cta register-cta-desktop" href="/register">
+              <span>REGISTER NOW</span><Crosshair size={19} aria-hidden="true" />
+            </a>
+            <span className="navbar-music-desktop"><MusicToggle status={music.status} toggle={music.toggle} /></span>
+            <span className="navbar-music-mobile"><MusicToggle status={music.status} toggle={music.toggle} /></span>
+            <button
+              className="mobile-menu-button"
+              onClick={() => setMenuOpen((previous) => !previous)}
+              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+            >
+              {menuOpen ? <X /> : <Menu />}
+            </button>
+          </div>
 
         </header>
 

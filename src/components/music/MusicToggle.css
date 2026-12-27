@@ -1,0 +1,21 @@
+.navbar-actions { justify-self: end; display: flex; align-items: center; gap: 10px; }
+.music-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(197, 164, 93, .7);
+  background: rgba(10, 8, 7, .85);
+  color: #dfc489;
+  cursor: pointer;
+}
+.music-toggle:hover { background: #c5a45d; color: #120e09; }
+.music-toggle:focus-visible { outline: 2px solid #f3dba4; outline-offset: 3px; }
+.navbar-music-mobile { display: none; }
+@media (max-width: 760px) {
+  .navbar-actions { gap: 8px; }
+  .navbar-music-desktop { display: none; }
+  .navbar-music-mobile { display: inline-flex; }
+}
