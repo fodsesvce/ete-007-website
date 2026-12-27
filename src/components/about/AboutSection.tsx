@@ -91,20 +91,6 @@ const editions: Edition[] = [
   },
 ]
 
-/*
- * Decorative edition bar values.
- * These are visual styling values, not participation statistics.
- */
-const editionBars = [
-  { label: '1.0', first: 30, second: 24 },
-  { label: '2.0', first: 42, second: 34 },
-  { label: '3.0', first: 55, second: 44 },
-  { label: '4.0', first: 30, second: 23 },
-  { label: '5.0', first: 39, second: 32 },
-  { label: '6.0', first: 47, second: 37 },
-  { label: '7.0', first: 25, second: 17 },
-]
-
 function Metric({
   value,
   label,
@@ -331,56 +317,6 @@ export default function AboutSection() {
                   <i className="status-dot" aria-hidden="true" />
                   FODSE / SVCE
                 </strong>
-              </div>
-            </div>
-
-            <div className="edition-chart">
-              <div className="chart-heading">
-                <span>ETE SERIES / EDITION INDEX</span>
-                <span>01 — 07</span>
-              </div>
-
-              <div
-                className="edition-bars"
-                role="group"
-                aria-label="Select an ETE edition"
-              >
-                {editionBars.map((bar) => {
-                  const editionId = String(Number(bar.label)).padStart(2, '0')
-                  const isSelected = selectedEdition === editionId
-
-                  return (
-                    <button
-                      type="button"
-                      className={`edition-bar-group ${
-                        isSelected ? 'is-selected' : ''
-                      }`}
-                      key={bar.label}
-                      onClick={() => setSelectedEdition(editionId)}
-                      aria-label={`View ETE ${bar.label}`}
-                      aria-pressed={isSelected}
-                    >
-                      <span className="bar-pair" aria-hidden="true">
-                        <i style={{ height: `${bar.first}px` }} />
-                        <i style={{ height: `${bar.second}px` }} />
-                      </span>
-
-                      <small>ETE {bar.label}</small>
-                    </button>
-                  )
-                })}
-              </div>
-
-              <div className="chart-legend">
-                <span>
-                  <i aria-hidden="true" />
-                  SERIES
-                </span>
-
-                <span>
-                  <i aria-hidden="true" />
-                  EDITION
-                </span>
               </div>
             </div>
 
