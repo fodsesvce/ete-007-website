@@ -678,22 +678,13 @@ video {
   justify-content: center;
   gap: 8px;
   padding: 0 12px;
-  color: #e4c187;
-  background: #bf9458;
-  clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%);
-  font: 600 clamp(8px, .8vw, 14px) var(--font-mono);
+  color: #e0bd87;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 268 50' preserveAspectRatio='none'%3E%3Cpath d='M23 1 H258 L267 10 L245 49 H10 L1 39 Z' fill='%2325140a' fill-opacity='.24' stroke='%23a98351' stroke-width='1.25' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  font: 600 clamp(8px, .7vw, 13px) Arial, sans-serif;
   text-decoration: none;
   white-space: nowrap;
 }
-.landing-template-desktop::before {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  z-index: -1;
-  background: rgba(29, 17, 10, .92);
-  clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%);
-}
-.landing-template-desktop:hover::before { background: #644320; }
+.landing-template-desktop:hover { filter: brightness(1.2); }
 .landing-template-desktop:focus-visible { outline: 3px solid #fff1c8; outline-offset: 3px; }
 .landing-template-mobile { display: none; }
 @media (min-width: 761px) and (max-width: 900px) {
