@@ -1,0 +1,24 @@
+.ete-template-desktop { display: flex; justify-content: center; margin: 18px auto 0; }
+.ete-template-mobile { display: none; }
+.ete-template-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid rgba(197, 164, 93, .65);
+  background: rgba(15, 13, 10, .8);
+  color: #e0c58f;
+  font: 600 9px 'IBM Plex Mono', monospace;
+  letter-spacing: 1px;
+  text-decoration: none;
+  transition: background .2s ease, color .2s ease;
+}
+.ete-template-download:hover { background: #c5a45d; color: #16120d; }
+.ete-template-download:focus-visible { outline: 2px solid #e3bd78; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .ete-template-desktop { display: none; }
+  .ete-template-mobile { display: flex; justify-content: center; margin: 12px auto 0; }
+  .ete-template-download { min-height: 36px; font-size: 8px; }
+}

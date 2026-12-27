@@ -178,7 +178,7 @@ export default function AboutSection() {
                     <strong>FODSE</strong>
 
                     <span className="emblem-caption">
-                      SVCE · EST. 2020
+                      SVCE.EST.2020
                     </span>
 
                     <span className="emblem-corner corner-bl" />

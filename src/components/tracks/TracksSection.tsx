@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import BookCarousel3D from './BookCarousel3D'
 import BookReadingView from './BookReadingView'
+import TemplateDownload from './TemplateDownload'
+import './TemplateDownload.css'
 import { tracks } from './trackData'
 import type { Track } from './trackData'
 import './TracksSection.css'
@@ -53,6 +55,8 @@ export default function TracksSection() {
             SELECT A VOLUME TO EXPLORE THE TRACK
           </p>
         </header>
+
+        <div className="ete-template-desktop"><TemplateDownload /></div>
 
         <div className="ete-tracks-bookshelf">
           <BookCarousel3D

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import { X } from 'lucide-react'
 import type { Track } from './trackData'
+import TemplateDownload from './TemplateDownload'
 import './BookCarousel3D.css'
 
 interface BookCarousel3DProps {
@@ -397,6 +398,8 @@ export default function BookCarousel3D({
     </button>
   ))}
 </div>
+
+      <div className="ete-template-mobile"><TemplateDownload /></div>
 
       <div
         ref={sceneRef}
