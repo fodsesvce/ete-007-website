@@ -1,0 +1,23 @@
+.reg-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: 24px;
+  background: radial-gradient(ellipse at center, #282015, #0b0c0d 70%);
+  color: #eee6d8;
+  text-align: center;
+}
+.reg-loading-screen:focus { outline: none; }
+.reg-loading-screen h2 { margin: 0; font: 500 clamp(28px, 5vw, 44px)/1.15 'Cormorant Garamond', Georgia, serif; }
+.reg-loading-screen p { margin: 0; line-height: 1.5; }
+.reg-loading-kicker { color: #c5a45d; font: 10px 'IBM Plex Mono', monospace; letter-spacing: .18em; }
+.reg-loading-note { max-width: 320px; color: #aaa397; font-size: 13px; }
+.reg-loading-orbit { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 12px; border: 1px solid rgba(197,164,93,.3); border-radius: 50%; }
+.reg-loading-orbit span { width: 52px; height: 52px; border: 2px solid rgba(197,164,93,.22); border-top-color: #e2c383; border-radius: 50%; animation: reg-loading-spin 1s linear infinite; }
+@keyframes reg-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .reg-loading-orbit span { animation: none; } }

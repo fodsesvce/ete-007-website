@@ -1,5 +1,5 @@
 ﻿
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Menu,
@@ -74,7 +74,32 @@ const navigation = [
 ]
 
 function App() {
-  if (window.location.pathname.replace(/\/$/, '') === '/register') return <RegistrationPage />
+  const [path, setPath] = useState(() => window.location.pathname.replace(/\/$/, '') || '/')
+  useEffect(() => {
+    const syncRoute = () => setPath(window.location.pathname.replace(/\/$/, '') || '/')
+    window.addEventListener('popstate', syncRoute)
+    return () => window.removeEventListener('popstate', syncRoute)
+  }, [])
+
+  const navigate = (url: '/' | '/register') => {
+    window.history.pushState(null, '', url)
+    setPath(url)
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }
+  const routeLink = (event: MouseEvent<HTMLAnchorElement>, url: '/' | '/register') => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    navigate(url)
+  }
+  return path === '/register'
+    ? <RegistrationPage onHomeClick={(event) => routeLink(event, '/')} />
+    : <MainSite openRegistration={() => navigate('/register')} onRegisterClick={(event) => routeLink(event, '/register')} />
+}
+
+function MainSite({ openRegistration, onRegisterClick }: {
+  openRegistration: () => void
+  onRegisterClick: (event: MouseEvent<HTMLAnchorElement>) => void
+}) {
   const [menuOpen, setMenuOpen] = useState(false)
   const music = useBackgroundMusic()
   // Store section navigation in browser history so Back retraces visited sections.
@@ -141,7 +166,7 @@ function App() {
             {navigation.filter((item) => item !== 'REGISTER').map((item) => (
               <button
                 key={item}
-                onClick={() => item === 'REGISTER' ? window.location.assign('/register') : scrollToSection(item)}
+                onClick={() => item === 'REGISTER' ? openRegistration() : scrollToSection(item)}
                 className="nav-link"
               >
                 {item}
@@ -150,7 +175,7 @@ function App() {
           </nav>
 
           <div className="navbar-actions">
-            <a className="register-cta register-cta-desktop" href="/register">
+            <a className="register-cta register-cta-desktop" href="/register" onClick={onRegisterClick}>
               <span>REGISTER NOW</span><Crosshair size={19} aria-hidden="true" />
             </a>
             <span className="navbar-music-desktop"><MusicToggle status={music.status} toggle={music.toggle} /></span>
@@ -188,7 +213,7 @@ function App() {
                   initial={{ opacity: 0, x: -15 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.04 }}
-                  onClick={() => item === 'REGISTER' ? window.location.assign('/register') : scrollToSection(item)}
+                  onClick={() => item === 'REGISTER' ? openRegistration() : scrollToSection(item)}
                 >
                   {item}
                   <ChevronRight size={15} />
@@ -209,7 +234,7 @@ function App() {
               <button className="landing-artwork-button" type="button" aria-label="Explore the operation" onClick={() => scrollToSection('ABOUT')} />
             </div>
           </div>
-          <a className="register-cta register-cta-mobile" href="/register" style={{ position: 'absolute' }}>
+          <a className="register-cta register-cta-mobile" href="/register" onClick={onRegisterClick} style={{ position: 'absolute' }}>
             <span>REGISTER NOW</span><Crosshair size={16} aria-hidden="true" />
           </a>
           <h1 className="landing-accessible-title" id="landing-title">ETE 007</h1>
@@ -271,7 +296,7 @@ function App() {
           <div className="site-footer-inner">
             <div><a className="site-footer-brand" href="#home">ETE <span>007</span></a><p>Ease The Error <span>/</span> 7th Edition</p></div>
             <nav className="site-footer-nav" aria-label="Footer navigation">
-              <a href="#about" onClick={(event) => { event.preventDefault(); scrollToSection('about') }}>ABOUT</a><a href="#tracks" onClick={(event) => { event.preventDefault(); scrollToSection('tracks') }}>TRACKS</a><a href="#gallery" onClick={(event) => { event.preventDefault(); scrollToSection('gallery') }}>GALLERY</a><a href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection('contact') }}>CONTACT</a><a href="/register">REGISTER</a>
+              <a href="#about" onClick={(event) => { event.preventDefault(); scrollToSection('about') }}>ABOUT</a><a href="#tracks" onClick={(event) => { event.preventDefault(); scrollToSection('tracks') }}>TRACKS</a><a href="#gallery" onClick={(event) => { event.preventDefault(); scrollToSection('gallery') }}>GALLERY</a><a href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection('contact') }}>CONTACT</a><a href="/register" onClick={onRegisterClick}>REGISTER</a>
             </nav>
           </div>
           <div className="site-footer-bottom"><span>FODSE / SVCE</span><span>ETE 007 — EASE THE ERROR</span></div>

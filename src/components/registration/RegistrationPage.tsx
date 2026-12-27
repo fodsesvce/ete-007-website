@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, FileText, LockKeyhole, ShieldCheck, UploadCloud, Users } from 'lucide-react'
 import * as tus from 'tus-js-client'
 import './RegistrationPage.css'
+import './RegistrationLoading.css'
 
 type Member = { name: string; email: string; department: string; year: string; mobile: string; institution: string; district: string }
 const empty = (): Member => ({ name: '', email: '', department: '', year: '', mobile: '', institution: '', district: '' })
@@ -9,12 +10,21 @@ const fieldLabels = { name: 'Full name', email: 'Email address', department: 'De
 const placeholders = { name: 'Enter full name', email: 'name@example.com', department: 'e.g. Computer Science', year: 'e.g. 3rd year', mobile: 'Enter mobile number', institution: 'Enter institution name', district: 'Enter district' } as const
 const fallbackMime = (name: string) => name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : name.toLowerCase().endsWith('.ppt') ? 'application/vnd.ms-powerpoint' : name.toLowerCase().endsWith('.pptx') ? 'application/vnd.openxmlformats-officedocument.presentationml.presentation' : 'application/octet-stream'
 
-export default function RegistrationPage() {
+export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const [size, setSize] = useState(4)
   // Preserve the sixth member's details if the team size is changed temporarily.
   const [members, setMembers] = useState<Member[]>(() => Array.from({ length: 6 }, empty))
   const [teamName, setTeamName] = useState('')
   const [busy, setBusy] = useState(false)
+  const [stage, setStage] = useState<'preparing' | 'uploading' | 'confirming'>('preparing')
+  const loadingRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!busy) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    loadingRef.current?.focus()
+    return () => { document.body.style.overflow = previousOverflow }
+  }, [busy])
   const inFlight = useRef(false)
   const [submitted, setSubmitted] = useState(false)
   const successHeading = useRef<HTMLHeadingElement>(null)
@@ -25,6 +35,8 @@ export default function RegistrationPage() {
     }
   }, [submitted])
   const [message, setMessage] = useState('')
+  const errorRef = useRef<HTMLParagraphElement>(null)
+  useEffect(() => { if (message && !busy) errorRef.current?.focus() }, [message, busy])
   const [file, setFile] = useState<File | null>(null)
   const change = (index: number, key: keyof Member, value: string) => setMembers((items) => items.map((item, i) => i === index ? { ...item, [key]: value } : item))
   const completed = members.slice(0, size).filter((member) => Object.values(member).every((value) => value.trim())).length
@@ -36,6 +48,7 @@ export default function RegistrationPage() {
     if (!file) { setMessage('Choose the required abstract.'); return }
     if (file.size > 20_000_000) { setMessage('The abstract must be 20 MB or smaller.'); return }
     inFlight.current = true
+    setStage('preparing')
     setBusy(true)
     try {
       const publicKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -44,12 +57,14 @@ export default function RegistrationPage() {
       const response = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'prepare', teamName, teamSize: size, members: members.slice(0, size), fileName: file.name, fileType: mime, fileSize: file.size }) })
       const result = await response.json()
       if (!response.ok) throw Error(result.error || 'Could not start upload.')
+      setStage('uploading')
       await new Promise<void>((resolve, reject) => {
         const upload = new tus.Upload(file, { endpoint: `${result.endpoint}/sign`, headers: { apikey: publicKey, 'x-signature': result.token }, metadata: { bucketName: 'abstracts', objectName: result.path, contentType: mime }, chunkSize: 6 * 1024 * 1024, retryDelays: [0, 3000, 5000, 10000], uploadDataDuringCreation: true, removeFingerprintOnSuccess: true, storeFingerprintForResuming: false, onError: reject, onSuccess: () => resolve() })
         upload.start()
       })
       // Retrying the same intent uses the same registration ID, so an
       // uncertain response cannot create a second row for this submission.
+      setStage('confirming')
       let confirmed = false
       for (let attempt = 0; attempt < 2 && !confirmed; attempt++) {
         try {
@@ -84,7 +99,7 @@ export default function RegistrationPage() {
               <div className="reg-dossier-details"><div><span>TEAM NAME</span><strong>{teamName.trim()}</strong></div><div><span>TEAM SIZE</span><strong>{size} MEMBERS</strong><small>Including the team leader</small></div></div>
               <div className="reg-dossier-card-footer"><span>STATUS: <b>REGISTRATION RECEIVED</b></span><span>ABSTRACT: <b>RECEIVED</b></span></div>
             </div>
-            <a className="reg-dossier-return" href="/">RETURN TO THE MISSION <ArrowRight size={17} aria-hidden="true" /></a>
+            <a className="reg-dossier-return" href="/" onClick={onHomeClick}>RETURN TO THE MISSION <ArrowRight size={17} aria-hidden="true" /></a>
           </section>
           <footer className="reg-dossier-footer"><span>ETE 007 <b>//</b> EASE THE ERROR — 7TH EDITION</span><span>YOUR REGISTRATION IS COMPLETE</span></footer>
         </div>
@@ -93,10 +108,21 @@ export default function RegistrationPage() {
   }
 
   return (
-    <main className="reg">
-      <div className="reg-wrap">
+    <main className="reg" aria-busy={busy}>
+      {busy && (
+        <div className="reg-loading-screen" role="dialog" aria-modal="true" aria-labelledby="reg-loading-title" aria-describedby="reg-loading-detail" tabIndex={-1} ref={loadingRef}>
+          <div className="reg-loading-orbit" aria-hidden="true"><span /></div>
+          <p className="reg-loading-kicker">ETE 007 / MISSION TRANSMISSION</p>
+          <h2 id="reg-loading-title">Submitting your registration</h2>
+          <p id="reg-loading-detail" role="status" aria-live="polite">
+            {stage === 'preparing' ? 'Preparing your submission…' : stage === 'uploading' ? 'Uploading your pitch deck…' : 'Confirming your registration…'}
+          </p>
+          <p className="reg-loading-note">Please keep this page open until confirmation appears.</p>
+        </div>
+      )}
+      <div className="reg-wrap" inert={busy}>
         <header className="reg-topbar">
-          <a className="reg-back" href="/"><ArrowLeft size={16} aria-hidden="true" /> Back to the mission</a>
+          <a className="reg-back" href="/" onClick={onHomeClick}><ArrowLeft size={16} aria-hidden="true" /> Back to the mission</a>
           <span className="reg-topbar-code">ETE 007 <span>/</span> REGISTRATION</span>
         </header>
 
@@ -133,7 +159,7 @@ export default function RegistrationPage() {
               <div className="reg-card-heading"><div className="reg-card-number">03</div><div><p className="reg-card-kicker">YOUR IDEA, ON RECORD</p><h2 id="abstract-heading">Upload your Pitch Deck</h2><p>Share the idea your team is ready to bring to life.</p></div><FileText className="reg-heading-icon" size={20} aria-hidden="true" /></div>
               <label className="reg-upload"><UploadCloud size={25} aria-hidden="true" /><span className="reg-upload-title">{file ? file.name : 'Choose your abstract file'}</span><span>{file ? `${(file.size / 1_000_000).toFixed(2)} MB · Select to change` : 'PDF, PPT or PPTX · Maximum 20 MB'}</span><input required type="file" accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(event) => setFile(event.target.files?.[0] || null)} /></label>
             </section>
-            <p className="reg-message" role="status" aria-live="polite">{message}</p>
+            <p className="reg-message" role="status" aria-live="polite" tabIndex={-1} ref={errorRef}>{message}</p>
             <button className="reg-submit" type="submit" disabled={busy}>{busy ? 'SUBMITTING...' : 'SUBMIT REGISTRATION'} <ArrowRight size={17} aria-hidden="true" /></button>
             <p className="reg-footer-note"><LockKeyhole size={14} aria-hidden="true" /> Review your team details before submitting.</p>
           </form>
