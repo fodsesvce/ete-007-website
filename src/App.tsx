@@ -6,6 +6,7 @@ import {
   X,
   ChevronRight,
   Crosshair,
+  Download,
 } from 'lucide-react'
 
 import AboutSection from './components/about/AboutSection'
@@ -232,8 +233,14 @@ function MainSite({ openRegistration, onRegisterClick }: {
                 <img src="/images/hero-desktop.webp" alt="" className="landing-image" fetchPriority="high" />
               </picture>
               <button className="landing-artwork-button" type="button" aria-label="Explore the operation" onClick={() => scrollToSection('ABOUT')} />
+              <a className="landing-template-desktop" href="/templates/ETE-7.0.pptx" download="ETE-7.0.pptx">
+                <span>DOWNLOAD PPT TEMPLATE</span><Download size={16} aria-hidden="true" />
+              </a>
             </div>
           </div>
+          <a className="register-cta landing-template-mobile" href="/templates/ETE-7.0.pptx" download="ETE-7.0.pptx">
+            <span>DOWNLOAD PPT TEMPLATE</span><Download size={16} aria-hidden="true" />
+          </a>
           <a className="register-cta register-cta-mobile" href="/register" onClick={onRegisterClick} style={{ position: 'absolute' }}>
             <span>REGISTER NOW</span><Crosshair size={16} aria-hidden="true" />
           </a>
