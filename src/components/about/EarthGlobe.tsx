@@ -7,7 +7,7 @@ export default function EarthGlobe() {
       aria-label="Cinematic geographical Earth visualization highlighting India and SVCE campus"
     >
       <img
-        src="/images/about/earth-globe.png"
+        src="/images/about/earth-globe.webp"
         alt="Earth globe highlighting India and SVCE campus"
         className="earth-static-image"
         loading="lazy"
