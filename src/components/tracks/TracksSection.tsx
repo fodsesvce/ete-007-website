@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import BookCarousel3D from './BookCarousel3D'
 import BookReadingView from './BookReadingView'
 import { tracks } from './trackData'
@@ -9,12 +9,26 @@ import './TracksSection.css'
 export default function TracksSection() {
   const [readingTrack, setReadingTrack] = useState<Track | null>(null)
 
+  useEffect(() => {
+    const syncTrackFromHistory = (event: PopStateEvent) => {
+      const trackId = event.state?.eteTrackId
+      setReadingTrack(tracks.find((track) => track.id === trackId) ?? null)
+    }
+    window.addEventListener('popstate', syncTrackFromHistory)
+    return () => window.removeEventListener('popstate', syncTrackFromHistory)
+  }, [])
+
   const handleOpenTrack = (track: Track) => {
+    window.history.pushState({ ...window.history.state, eteTrackId: track.id }, '', window.location.href)
     setReadingTrack(track)
   }
 
   const handleCloseTrack = () => {
-    setReadingTrack(null)
+    if (window.history.state?.eteTrackId) {
+      window.history.back()
+    } else {
+      setReadingTrack(null)
+    }
   }
 
   return (

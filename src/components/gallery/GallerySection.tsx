@@ -228,6 +228,17 @@ function createWallTexture(angles: number[]) {
   ctx.fillStyle = wall
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
+  // Gentle broad variations give the wall a hand-finished plaster surface.
+  for (let i = 0; i < 140; i++) {
+    const x = (i * 439) % canvas.width
+    const y = (i * 113) % canvas.height
+    const patch = ctx.createRadialGradient(x, y, 0, x, y, 65 + (i % 4) * 15)
+    patch.addColorStop(0, i % 2 ? 'rgba(225,207,172,0.025)' : 'rgba(0,0,0,0.03)')
+    patch.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.fillStyle = patch
+    ctx.fillRect(x - 130, y - 130, 260, 260)
+  }
+
   // Fine plaster grain, deterministic to avoid flicker and extra downloads.
   for (let i = 0; i < 24000; i++) {
     const x = (i * 173 + Math.floor(i / 23) * 53) % canvas.width
@@ -240,12 +251,16 @@ function createWallTexture(angles: number[]) {
   for (const angle of angles) {
     const x = ((angle / TAU) * canvas.width + canvas.width) % canvas.width
     for (const offset of [-canvas.width, 0, canvas.width]) {
-      const glow = ctx.createRadialGradient(x + offset, 115, 4, x + offset, 180, 175)
-      glow.addColorStop(0, 'rgba(224,196,148,0.17)')
-      glow.addColorStop(0.55, 'rgba(217,186,138,0.055)')
+      ctx.save()
+      ctx.translate(x + offset, 115)
+      ctx.scale(0.62, 1)
+      const glow = ctx.createRadialGradient(0, 0, 2, 0, 65, 205)
+      glow.addColorStop(0, 'rgba(250,220,167,0.22)')
+      glow.addColorStop(0.4, 'rgba(228,196,145,0.09)')
       glow.addColorStop(1, 'rgba(217,186,138,0)')
       ctx.fillStyle = glow
-      ctx.fillRect(x + offset - 175, 0, 350, 355)
+      ctx.fillRect(-230, -120, 460, 450)
+      ctx.restore()
     }
   }
 
@@ -269,6 +284,13 @@ function createFloorTexture() {
   ctx.fillStyle = '#363532'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
+  // Soft tonal variation and fine stone grain are baked once.
+  for (let row = 0; row < 4; row++) {
+    for (let column = 0; column < 4; column++) {
+      ctx.fillStyle = (row + column) % 2 ? 'rgba(232,215,184,0.018)' : 'rgba(0,0,0,0.018)'
+      ctx.fillRect(column * 256 + 2, row * 256 + 2, 252, 252)
+    }
+  }
   // Fine stone grain is baked once, so it adds no image downloads or lights.
   for (let i = 0; i < 32000; i++) {
     const x = (i * 173 + Math.floor(i / 71) * 19) % canvas.width
@@ -276,7 +298,7 @@ function createFloorTexture() {
     ctx.fillStyle = i % 2 ? 'rgba(226,215,190,0.035)' : 'rgba(0,0,0,0.06)'
     ctx.fillRect(x, y, 2, 1)
   }
-  ctx.strokeStyle = 'rgba(8,8,8,0.22)'
+  ctx.strokeStyle = 'rgba(8,8,8,0.28)'
   ctx.lineWidth = 2
   for (let p = 0; p <= canvas.width; p += 256) {
     ctx.beginPath()
@@ -588,15 +610,19 @@ const [webglError, setWebglError] = useState(false)
         return placeholder
       }
 
-      const frameGeometry = trackGeometry(new THREE.BoxGeometry(3.65, 2.55, 0.13))
+      const frameGeometry = trackGeometry(new THREE.BoxGeometry(3.65, 2.55, 0.18))
       const frameMaterial = trackMaterial(new THREE.MeshStandardMaterial({
-        color: '#30291e',
-        metalness: 0.3,
-        roughness: 0.75,
+        color: '#423323',
+        metalness: 0.22,
+        roughness: 0.66,
       }))
       const printGeometry = trackGeometry(new THREE.PlaneGeometry(3.43, 2.33))
       const goldFrameMaterial = trackMaterial(new THREE.MeshStandardMaterial({
         color: '#b09660', metalness: 0.65, roughness: 0.4,
+      }))
+      const shadowGeometry = trackGeometry(new THREE.PlaneGeometry(3.82, 2.72))
+      const shadowMaterial = trackMaterial(new THREE.MeshBasicMaterial({
+        color: '#080707', transparent: true, opacity: 0.18, depthWrite: false,
       }))
       const horizontalTrim = trackGeometry(new THREE.BoxGeometry(3.57, 0.035, 0.025))
       const verticalTrim = trackGeometry(new THREE.BoxGeometry(0.035, 2.43, 0.025))
@@ -620,17 +646,21 @@ const [webglError, setWebglError] = useState(false)
 )
         const print = new THREE.Mesh(printGeometry, printMaterial)
 
-        print.position.z = 0.071
+        print.position.z = 0.096
         // Keep the print as child 1: asynchronous texture replacement relies on it.
         group.add(frame, print)
+        // Shared shadow geometry adds depth without dynamic shadow maps.
+        const shadow = new THREE.Mesh(shadowGeometry, shadowMaterial)
+        shadow.position.set(0.04, -0.05, -0.095)
+        group.add(shadow)
         for (const y of [-1.21, 1.21]) {
           const trim = new THREE.Mesh(horizontalTrim, goldFrameMaterial)
-          trim.position.set(0, y, 0.08)
+          trim.position.set(0, y, 0.102)
           group.add(trim)
         }
         for (const x of [-1.77, 1.77]) {
           const trim = new THREE.Mesh(verticalTrim, goldFrameMaterial)
-          trim.position.set(x, 0, 0.08)
+          trim.position.set(x, 0, 0.102)
           group.add(trim)
         }
 
@@ -712,10 +742,11 @@ const [webglError, setWebglError] = useState(false)
       const pointer = new THREE.Vector2()
       const clickableObjects = clickablePrints.map((item) => item.object)
 
-      let goal = -0.3
-      let current = -0.3
+      // Camera angles are offset by 90 degrees from the wall slot angles.
+      const boardApproach = Math.PI / 2 + 0.3
+      let goal = -boardApproach
+      let current = -boardApproach
       let focus: THREE.Group | null = null
-      let activeIndex = 0
 
       let dragStartX = 0
       let previousX = 0
@@ -749,21 +780,22 @@ const [webglError, setWebglError] = useState(false)
         goal += distance
       }
 
-      const jump = (collectionIndex: number) => {
-        const destination =
-          collectionStartSlots[collectionIndex] * outerStep - 0.3
-
-        const delta =
-          ((destination - goal + Math.PI) % TAU + TAU) % TAU - Math.PI
-
-        walk(delta)
+      const collectionAtGoal = () => {
+        const angle = ((goal + boardApproach) % TAU + TAU) % TAU
+        const slot = Math.floor((angle + 0.00001) / outerStep) % outerEntries.length
+        let index = 0
+        for (let i = 0; i < collectionStartSlots.length; i++) {
+          if (slot >= collectionStartSlots[i]) index = i
+        }
+        return index
       }
 
       const nextCollection = (direction: number) => {
-        activeIndex =
-          (activeIndex + direction + collections.length) % collections.length
-
-        jump(activeIndex)
+        const nextIndex = (collectionAtGoal() + direction + collections.length) % collections.length
+        const destination = collectionStartSlots[nextIndex] * outerStep - boardApproach
+        const forward = ((destination - goal) % TAU + TAU) % TAU
+        const distance = direction > 0 ? forward : (forward === 0 ? 0 : forward - TAU)
+        walk(distance)
       }
 
       navigateCollectionRef.current = nextCollection
@@ -975,24 +1007,6 @@ const [webglError, setWebglError] = useState(false)
 
         camera.position.copy(currentPosition)
         camera.lookAt(currentLook)
-
-        const sectionIndex =
-          ((Math.floor((current + 0.35) / outerStep) % outerEntries.length) +
-            outerEntries.length) %
-          outerEntries.length
-
-        let collectionIndex = 0
-
-        for (let index = 0; index < collectionStartSlots.length; index++) {
-          if (sectionIndex >= collectionStartSlots[index]) {
-            collectionIndex = index
-          }
-        }
-
-        if (collectionIndex !== activeIndex) {
-          activeIndex = collectionIndex
-
-        }
 
         try {
           webglRenderer.render(scene, camera)
