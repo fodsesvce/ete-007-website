@@ -100,9 +100,6 @@ function App() {
 
   return (
     <>
-      <a className="register-cta register-cta-mobile" href="/register">
-        <span>REGISTER NOW</span><Crosshair size={16} aria-hidden="true" />
-      </a>
       <main className="ete-site">
 
         {/* =========================================
@@ -191,7 +188,7 @@ function App() {
           )}
         </AnimatePresence>
 
-        <section className="landing" id="home" aria-labelledby="landing-title">
+        <section className="landing" id="home" aria-labelledby="landing-title" style={{ position: 'relative' }}>
           <div className="landing-artwork">
             <div className="landing-scene">
               <picture>
@@ -201,6 +198,9 @@ function App() {
               <button className="landing-artwork-button" type="button" aria-label="Explore the operation" onClick={() => scrollToSection('ABOUT')} />
             </div>
           </div>
+          <a className="register-cta register-cta-mobile" href="/register" style={{ position: 'absolute' }}>
+            <span>REGISTER NOW</span><Crosshair size={16} aria-hidden="true" />
+          </a>
           <h1 className="landing-accessible-title" id="landing-title">ETE 007</h1>
         </section>
         {/* =========================================
