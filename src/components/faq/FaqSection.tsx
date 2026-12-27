@@ -1,50 +1,44 @@
 ﻿import { useState } from 'react'
-import { tracks } from '../tracks/trackData'
 import './FaqSection.css'
 
 type Question = { q: string; a: string }
 type Category = { title: string; tab: string; questions: Question[] }
-const soon = 'Details coming soon.'
-
-// Current-edition facts come from About, Timeline and the shared track data.
-// Previous editions do not establish this edition's rules or benefits.
 const categories: Category[] = [
-  { title: 'Overview & Rules', tab: 'Overview', questions: [
-    { q: 'What is Ease The Error 7.0 (ETE 007) all about?', a: 'ETE 007 is the seventh edition of Ease The Error, themed “Operation: Innovation”. The upcoming edition focuses on collaboration and real-world problem statements.' },
-    { q: 'How is the competition structured across its different rounds?', a: 'The published timeline includes Round 1 submissions, a finalist announcement, a 24-hour hackathon and an awards ceremony. Detailed round rules: Details coming soon.' },
-    { q: 'Who evaluates the submissions and makes the final decisions?', a: soon },
+  { title: "Overview & Rules", tab: "Overview", questions: [
+    { q: "What is Ease The Error 7.0 (ETE 007) all about?", a: "Ease The Error 7.0 is a 24-hour hackathon organised by the Forum of Data Science Engineers (FODSE). It brings innovative minds together to identify real-world challenges and develop practical, technology-driven solutions, while showcasing technical skills, creativity and problem-solving abilities." },
+    { q: "How is the competition structured across its different rounds?", a: "Round 1 consists of idea submission and online screening. Teams submit a PowerPoint presentation explaining their proposed solution, and selected teams present their ideas to an evaluation panel. Round 2 is an on-site 24-hour hackathon where shortlisted teams develop and demonstrate their solutions." },
+    { q: "Who evaluates the submissions and makes the final decisions?", a: "A panel of industry professionals, subject-matter experts, academicians and FODSE club officials will evaluate submissions, shortlist teams and determine the winners. The judges' decisions are final." },
   ] },
-  { title: 'Eligibility & Team Formation', tab: 'Teams', questions: [
-    { q: 'Who is eligible to participate in ETE 007?', a: soon },
-    { q: 'What are the team formation rules, and can I register or compete individually?', a: soon },
+  { title: "Eligibility & Team Formation", tab: "Teams", questions: [
+    { q: "Who is eligible to participate in ETE 007?", a: "Engineering students from any recognised institution may participate, regardless of academic year. All team members must belong to the same institution; cross-college teams are not permitted." },
+    { q: "What are the team formation rules, and can I register or compete individually?", a: "Each team must have 5 to 6 members from the same institution. Individual participation is not permitted." },
   ] },
-  { title: 'Rounds & Evaluation', tab: 'Rounds', questions: [
-    { q: 'What should participants know about Round 1?', a: 'The timeline includes the opening and conclusion of Round 1 submissions, followed by a finalist announcement. Submission requirements and deadlines: Details coming soon.' },
-    { q: 'How are ideas and submissions evaluated, and when will the results be announced?', a: soon },
-    { q: 'When and where will Round 2 take place?', a: soon },
-    { q: 'What should shortlisted teams prepare for the on-site hackathon?', a: soon },
+  { title: "Rounds & Evaluation", tab: "Rounds", questions: [
+    { q: "What should participants know about Round 1?", a: "Teams must submit a PowerPoint presentation explaining their proposed solution. Selected teams will be invited to present their ideas and approach to the evaluation panel during online screening, from 21 to 27 January 2027." },
+    { q: "How are ideas and submissions evaluated, and when will the results be announced?", a: "Submissions are evaluated on innovation and originality, problem relevance and clarity, technical feasibility, practical implementation, and potential impact and scalability. Round 1 results will be announced on 30 January 2027; the official communication channel will be announced." },
+    { q: "When and where will Round 2 take place?", a: "Round 2 is an on-site hackathon. Its date, venue and schedule are to be announced through official ETE 007 communication channels. Shortlisted teams will receive details in advance." },
+    { q: "What should shortlisted teams prepare for the on-site hackathon?", a: "Bring your own laptops, necessary accessories and valid college ID cards. Have your development tools and software requirements ready, prepare to develop and demonstrate a working prototype, and follow the organisers’ guidelines and instructions." },
   ] },
-  { title: 'Tracks & Problem Statements', tab: 'Tracks', questions: [
-    { q: 'Which tracks are available for ETE 007?', a: `The listed tracks are ${tracks.map(track => track.title).join('; ')}.` },
-    { q: 'Can a solution address multiple tracks, and how should teams select their primary track?', a: soon },
-    { q: 'For the Cybersecurity track, must the problem and proposed solution focus entirely on security?', a: soon },
-    { q: 'Are specific problem statements provided for each track, or can teams define their own challenges?', a: 'The Tracks section lists problem statements for each track. Whether teams may define their own challenges: Details coming soon.' },
-    { q: 'Can teams reuse projects developed during previous hackathons or competitions?', a: soon },
+  { title: "Tracks & Problem Statements", tab: "Tracks", questions: [
+    { q: "Which tracks are available for ETE 007?", a: "The available tracks are Accessibility; Fintech; Edtech; Envitech; Infrastructure; Logistics and Supply Chain; Disaster Management and Crowd Controlling; Defence; Sporttech; and Open Track." },
+    { q: "Can a solution address multiple tracks, and how should teams select their primary track?", a: "Yes. A solution may address multiple tracks, but teams must select one primary track during registration. Choose the track that best represents the core problem, rather than the technologies used." },
+    { q: "Are specific problem statements provided for each track, or can teams define their own challenges?", a: "Specific problem statements will be provided for each track. The Open Track also allows teams to identify their own real-world problems and propose solutions beyond the predefined problem statements." },
+    { q: "Can teams reuse projects developed during previous hackathons or competitions?", a: "Participants are encouraged to bring fresh ideas and meaningful innovations. Previously developed projects should not be submitted as entirely new solutions without significant improvements or modifications." },
   ] },
-  { title: 'Prizes & Opportunities', tab: 'Prizes', questions: [
-    { q: 'What will the winning teams receive?', a: soon },
-    { q: 'Are there benefits and opportunities beyond the prizes?', a: soon },
+  { title: "Prizes & Opportunities", tab: "Prizes", questions: [
+    { q: "What will the winning teams receive?", a: "Winning teams will receive cash prizes, recognition, certificates and other rewards. Detailed prize distributions and additional benefits will be announced through official event channels." },
+    { q: "Are there benefits and opportunities beyond the prizes?", a: "Participants can interact with industry professionals and domain experts, receive mentor feedback, showcase their solutions to judges, network with other innovators, and explore collaboration and further development opportunities." },
   ] },
-  { title: 'Hospitality & Accommodation', tab: 'Stay', questions: [
-    { q: 'Will accommodation be provided for shortlisted finalists?', a: soon },
-    { q: 'Will food and refreshments be provided during the hackathon?', a: soon },
+  { title: "Hospitality & Accommodation", tab: "Stay", questions: [
+    { q: "Will accommodation be provided for shortlisted finalists?", a: "Accommodation arrangements, including the venue, are not yet confirmed. Details will be communicated to participants once confirmed." },
+    { q: "Will food and refreshments be provided during the hackathon?", a: "Yes. Food and refreshments will be provided to participants throughout the 24-hour hackathon." },
   ] },
-  { title: 'Mentorship & Networking', tab: 'Mentors', questions: [
-    { q: 'Will participants have opportunities to interact with mentors, industry professionals and other participants?', a: soon },
+  { title: "Mentorship & Networking", tab: "Mentors", questions: [
+    { q: "Will participants have opportunities to interact with mentors, industry professionals and other participants?", a: "Yes. Participants can interact with industry professionals, mentors, judges and fellow participants, gaining insights, technical guidance and industry perspectives on their solutions." },
   ] },
-  { title: 'Registration', tab: 'Entry', questions: [
-    { q: 'How can we register our team for ETE 007?', a: soon },
-    { q: 'Is there a registration fee to participate in ETE 007?', a: soon },
+  { title: "Registration", tab: "Entry", questions: [
+    { q: "How and when can we register our team for ETE 007?", a: "Registration opens on 27 December 2026 and closes on 20 January 2027. Use the Register option on this website to visit the registration page and provide the required team and member details before the deadline." },
+    { q: "Is there a registration fee to participate in ETE 007?", a: "Round 1 registration is free. Shortlisted teams qualifying for Round 2 must pay a participation fee; the amount and payment procedure will be communicated to those teams." },
   ] },
 ]
 
