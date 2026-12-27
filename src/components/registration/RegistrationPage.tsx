@@ -130,7 +130,7 @@ export default function RegistrationPage() {
             ))}
 
             <section className="reg-card reg-abstract" aria-labelledby="abstract-heading">
-              <div className="reg-card-heading"><div className="reg-card-number">03</div><div><p className="reg-card-kicker">YOUR IDEA, ON RECORD</p><h2 id="abstract-heading">Upload your abstract</h2><p>Share the idea your team is ready to bring to life.</p></div><FileText className="reg-heading-icon" size={20} aria-hidden="true" /></div>
+              <div className="reg-card-heading"><div className="reg-card-number">03</div><div><p className="reg-card-kicker">YOUR IDEA, ON RECORD</p><h2 id="abstract-heading">Upload your Pitch Deck</h2><p>Share the idea your team is ready to bring to life.</p></div><FileText className="reg-heading-icon" size={20} aria-hidden="true" /></div>
               <label className="reg-upload"><UploadCloud size={25} aria-hidden="true" /><span className="reg-upload-title">{file ? file.name : 'Choose your abstract file'}</span><span>{file ? `${(file.size / 1_000_000).toFixed(2)} MB · Select to change` : 'PDF, PPT or PPTX · Maximum 20 MB'}</span><input required type="file" accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(event) => setFile(event.target.files?.[0] || null)} /></label>
             </section>
             <p className="reg-message" role="status" aria-live="polite">{message}</p>
