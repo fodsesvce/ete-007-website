@@ -2191,16 +2191,3 @@
   }
 
 }
-
-/* Fill the desktop map area between its heading and information strip. */
-@media (min-width: 721px) {
-  .about-command .earth-visual {
-    min-height: 0;
-    margin: 10px 0;
-  }
-
-  .about-command .earth-static-image {
-    object-fit: cover;
-    object-position: center;
-  }
-}
