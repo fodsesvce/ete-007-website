@@ -18,13 +18,9 @@ export function validateRegistration(fields: Record<string, string>, file: { nam
     if (!/^[+()\d .-]{7,25}$/.test(member.mobile.trim())) throw new Error(`Enter a valid mobile number for member ${index + 1}.`)
     return { name: member.name.trim(), email, department: member.department.trim(), year: member.year.trim(), mobile: member.mobile.trim(), ...(isLegacy ? {} : { institution: member.institution.trim(), district: member.district.trim() }) }
   })
-  if (!file?.bytes?.length) throw new Error('Abstract file is required.')
-  if (file.bytes.length > MAX_FILE_BYTES) throw new Error('Abstract exceeds the 20 MB limit.')
-  const ext = file.name.toLowerCase().split('.').pop()
-  const allowed: Record<string, string[]> = { pdf: ['application/pdf'], ppt: ['application/vnd.ms-powerpoint', 'application/octet-stream'], pptx: ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip', 'application/octet-stream'] }
-  if (!ext || !allowed[ext]?.includes(file.mime)) throw new Error('Abstract must be a PDF, PPT or PPTX file.')
-  if (ext === 'pdf' && file.bytes.subarray(0, 5).toString() !== '%PDF-') throw new Error('PDF file signature is invalid.')
-  if (ext === 'ppt' && !file.bytes.subarray(0, 8).equals(Buffer.from([0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1]))) throw new Error('PPT file signature is invalid.')
-  if ((ext === 'pptx') && file.bytes.subarray(0, 2).toString() !== 'PK') throw new Error('PPTX file signature is invalid.')
+  if (!file?.bytes?.length) throw new Error('Pitch deck is required.')
+  if (file.bytes.length > MAX_FILE_BYTES) throw new Error('Pitch deck exceeds the 20 MB limit.')
+  if (!file.name.toLowerCase().endsWith('.pdf') || file.mime !== 'application/pdf') throw new Error('Pitch deck must be a PDF file.')
+  if (file.bytes.subarray(0, 5).toString() !== '%PDF-') throw new Error('PDF file signature is invalid.')
   return { teamName, teamSize: teamSize as 4 | 5 | 6, members: clean }
 }

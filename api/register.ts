@@ -30,7 +30,7 @@ function verify(token: unknown, secret: string): Intent {
   if (!Number.isSafeInteger(payload.exp) || payload.exp < Date.now()) throw new Error('Expired intent')
   return payload
 }
-const headerFor = (name: string) => name.endsWith('.pdf') ? Buffer.from('%PDF-') : name.endsWith('.ppt') ? Buffer.from([0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1]) : Buffer.from('PK\x03\x04')
+const headerFor = () => Buffer.from('%PDF-')
 const headers = (config: Config) => ({ apikey: config.key, Authorization: `Bearer ${config.key}` })
 export async function prepare(config: Config, body: any, fetcher: typeof fetch = fetch) {
   const name = typeof body?.fileName === 'string' ? body.fileName.trim() : ''
@@ -38,7 +38,7 @@ export async function prepare(config: Config, body: any, fetcher: typeof fetch =
   const size = body?.fileSize
   if (!name || name.length > 200 || /[\\/\x00-\x1f]/.test(name) || !Number.isSafeInteger(size) || size < 1 || size > MAX_FILE_BYTES) throw new Error('Invalid file')
   const fields = { teamName: body.teamName, teamSize: String(body.teamSize), members: JSON.stringify(body.members) }
-  validateRegistration(fields, { name, mime, bytes: headerFor(name.toLowerCase()) })
+  validateRegistration(fields, { name, mime, bytes: headerFor() })
   const id = randomUUID(), ext = name.toLowerCase().split('.').pop(), path = `${id}.${ext}`
   const response = await fetcher(`${config.url}/storage/v1/object/upload/sign/${BUCKET}/${path}`, { method: 'POST', headers: { ...headers(config), 'Content-Type': 'application/json' }, body: '{}' })
   if (!response.ok) throw new Error('Unable to initiate upload')
