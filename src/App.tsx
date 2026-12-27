@@ -14,6 +14,7 @@ import TracksSection from './components/tracks/TracksSection'
 import ContactSection from './components/contact/ContactSection'
 import FaqSection from './components/faq/FaqSection'
 import RegistrationPage from './components/registration/RegistrationPage'
+import GalleryErrorBoundary from './components/gallery/GalleryErrorBoundary'
 
 
 import './App.css'
@@ -52,7 +53,9 @@ function DeferredGallery() {
   return (
     <div id="gallery" ref={ref} className="gallery-container">
       {ready ? (
-        <Suspense fallback={<GalleryLoading />}><GallerySection /></Suspense>
+        <GalleryErrorBoundary>
+          <Suspense fallback={<GalleryLoading />}><GallerySection /></Suspense>
+        </GalleryErrorBoundary>
       ) : <GalleryLoading />}
     </div>
   )
