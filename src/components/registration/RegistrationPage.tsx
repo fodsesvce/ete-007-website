@@ -8,6 +8,7 @@ type Member = { name: string; email: string; department: string; year: string; m
 const empty = (): Member => ({ name: '', email: '', department: '', year: '', mobile: '', institution: '', district: '' })
 const fieldLabels = { name: 'Full name', email: 'Email address', department: 'Department', year: 'Year of study', mobile: 'Mobile number', institution: 'Institution', district: 'District' } as const
 const placeholders = { name: 'Enter full name', email: 'name@example.com', department: 'e.g. Computer Science', year: 'e.g. 3rd year', mobile: 'Enter mobile number', institution: 'Enter institution name', district: 'Enter district' } as const
+const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/DoAElueR1DcCngwnYTI1dd'
 const fallbackMime = (name: string) => name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'
 
 export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event: MouseEvent<HTMLAnchorElement>) => void }) {
@@ -159,6 +160,16 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
             <section className="reg-card reg-abstract" aria-labelledby="abstract-heading">
               <div className="reg-card-heading"><div className="reg-card-number">03</div><div><p className="reg-card-kicker">YOUR IDEA, ON RECORD</p><h2 id="abstract-heading">Upload your Pitch Deck</h2><p>Share the idea your team is ready to bring to life.</p></div><FileText className="reg-heading-icon" size={20} aria-hidden="true" /></div>
               <label className="reg-upload"><UploadCloud size={25} aria-hidden="true" /><span className="reg-upload-title">{file ? file.name : 'Choose your pitch deck'}</span><span>{file ? `${(file.size / 1_000_000).toFixed(2)} MB · Select to change` : 'PDF only · Maximum 20 MB'}</span><input required type="file" accept=".pdf,application/pdf" onChange={(event) => setFile(event.target.files?.[0] || null)} /></label>
+            </section>
+            <section className="reg-whatsapp" aria-labelledby="whatsapp-heading">
+              <div>
+                <p className="reg-card-kicker">PARTICIPANT UPDATES</p>
+                <h2 id="whatsapp-heading">Join the WhatsApp group</h2>
+                <p>Get hackathon results and event updates in the participants’ group.</p>
+              </div>
+              {WHATSAPP_GROUP_URL ? (
+                <a href={WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer" className="reg-whatsapp-link">JOIN WHATSAPP GROUP <ArrowRight size={16} aria-hidden="true" /></a>
+              ) : <span className="reg-whatsapp-unavailable">Group link coming soon</span>}
             </section>
             <p className="reg-message" role="status" aria-live="polite" tabIndex={-1} ref={errorRef}>{message}</p>
             <button className="reg-submit" type="submit" disabled={busy}>{busy ? 'SUBMITTING...' : 'SUBMIT REGISTRATION'} <ArrowRight size={17} aria-hidden="true" /></button>
