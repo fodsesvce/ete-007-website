@@ -1,10 +1,12 @@
+import { problemStatements } from './problemStatements'
+
 
 export interface ProblemStatement {
   id: string
   title: string
+  background: string
   description: string
-  objective: string
-  difficulty: 'Beginner' | 'Intermediate' | 'Advanced'
+  category: string
 }
 
 export interface Track {
@@ -23,7 +25,7 @@ export interface Track {
   problems: ProblemStatement[]
 }
 
-export const tracks: Track[] = [
+const trackDefinitions: Track[] = [
   {
     id: 'accessibility',
     number: '01',
@@ -175,3 +177,8 @@ export const tracks: Track[] = [
     problems: [],
   },
 ]
+
+export const tracks: Track[] = trackDefinitions.map((track) => ({
+  ...track,
+  problems: problemStatements[track.id] ?? [],
+}))

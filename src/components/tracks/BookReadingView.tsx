@@ -123,29 +123,22 @@ export default function BookReadingView({
                 <h3>{problem.title}</h3>
 
                 <div className="ete-reading-section">
-                  <span className="ete-reading-section-label">
-                    THE CHALLENGE
-                  </span>
-                  <p>{problem.description}</p>
+                  <span className="ete-reading-section-label">BACKGROUND</span>
+                  {problem.background.split('\n\n').map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
                 </div>
 
                 <div className="ete-reading-objective">
-                  <span className="ete-reading-section-label">
-                    YOUR OBJECTIVE
-                  </span>
-                  <p>{problem.objective}</p>
+                  <span className="ete-reading-section-label">DESCRIPTION</span>
+                  {problem.description.split('\n\n').map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
                 </div>
 
                 <div className="ete-reading-meta">
-                  <span className="ete-reading-section-label">
-                    SUGGESTED DIFFICULTY
-                  </span>
-
-                  <span
-                    className={`ete-reading-difficulty ete-difficulty-${problem.difficulty.toLowerCase()}`}
-                  >
-                    {problem.difficulty}
-                  </span>
+                  <span className="ete-reading-section-label">CATEGORY</span>
+                  <span>{problem.category}</span>
                 </div>
               </div>
 
@@ -202,8 +195,10 @@ export default function BookReadingView({
             ) : (
               <div className="ete-reading-paper">
                 <div className="ete-reading-problem">
-                  <h3>Problem statements</h3>
-                  <p>Problem statements will be shared here when available.</p>
+                  <h3>{track.id === 'open-track' ? 'Open Track' : 'Problem statements'}</h3>
+                  <p>{track.id === 'open-track'
+                    ? 'Identify your own real-world problem and propose an innovative solution beyond the predefined problem statements.'
+                    : 'Problem statements will be shared here when available.'}</p>
                 </div>
               </div>
             )}
