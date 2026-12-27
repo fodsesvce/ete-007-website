@@ -340,6 +340,7 @@ export default function GallerySection() {
   const focusedRef = useRef<GalleryArtwork | null>(null)
 
 const [webglError, setWebglError] = useState(false)
+  const [sceneReady, setSceneReady] = useState(false)
 
   useEffect(() => {
     const mount = mountRef.current
@@ -348,6 +349,7 @@ const [webglError, setWebglError] = useState(false)
     let disposed = false
     let contextLost = false
     let animationFrame = 0
+    let firstFrameRendered = false
     let renderer: THREE.WebGLRenderer | null = null
     let resizeObserver: ResizeObserver | null = null
 
@@ -565,48 +567,57 @@ const [webglError, setWebglError] = useState(false)
       }[] = []
 
       const textureLoader = new THREE.TextureLoader()
+      const textureQueue: Array<() => void> = []
+      const MAX_TEXTURE_LOADS = 4
+      let activeTextureLoads = 0
+
+      const drainTextureQueue = () => {
+        while (!disposed && activeTextureLoads < MAX_TEXTURE_LOADS && textureQueue.length) {
+          activeTextureLoads += 1
+          textureQueue.shift()?.()
+        }
+      }
 
       const getArtworkTexture = (artwork: GalleryArtwork) => {
         const placeholder = trackTexture(createPlaceholderTexture(artwork))
-
-        const loadedTexture = textureLoader.load(
-          artwork.image,
-          (texture) => {
-            if (disposed) {
-              texture.dispose()
-              return
-            }
-
-            texture.colorSpace = THREE.SRGBColorSpace
-            texture.anisotropy = 2
-            texture.minFilter = THREE.LinearMipmapLinearFilter
-            texture.magFilter = THREE.LinearFilter
-            texture.generateMipmaps = true
-            texture.needsUpdate = true
-
-            trackTexture(texture)
-
-            const print = clickablePrints.find(
-              (item) => item.artwork.code === artwork.code,
-            )
-
-            if (print) {
-              const material = print.object.children[1] as THREE.Mesh
-              const printMaterial = material.material as THREE.MeshBasicMaterial
-              printMaterial.map = texture
-              printMaterial.needsUpdate = true
-
-              placeholder.dispose()
-              textures.delete(placeholder)
-            }
-          },
-          undefined,
-          () => {
-            console.warn(`ETE 007 gallery: Could not load ${artwork.image}`)
-          },
-        )
-
-        trackTexture(loadedTexture)
+        textureQueue.push(() => {
+          const complete = () => {
+            activeTextureLoads -= 1
+            drainTextureQueue()
+          }
+          const loadedTexture = textureLoader.load(
+            artwork.image,
+            (texture) => {
+              if (disposed) {
+                texture.dispose()
+                complete()
+                return
+              }
+              texture.colorSpace = THREE.SRGBColorSpace
+              texture.anisotropy = 2
+              texture.minFilter = THREE.LinearMipmapLinearFilter
+              texture.magFilter = THREE.LinearFilter
+              texture.generateMipmaps = true
+              texture.needsUpdate = true
+              const print = clickablePrints.find((item) => item.artwork.code === artwork.code)
+              if (print) {
+                const mesh = print.object.children[1] as THREE.Mesh
+                const material = mesh.material as THREE.MeshBasicMaterial
+                material.map = texture
+                material.needsUpdate = true
+                placeholder.dispose()
+                textures.delete(placeholder)
+              }
+              complete()
+            },
+            undefined,
+            () => {
+              if (!disposed) console.warn(`ETE 007 gallery: Could not load ${artwork.image}`)
+              complete()
+            },
+          )
+          trackTexture(loadedTexture)
+        })
         return placeholder
       }
 
@@ -737,6 +748,8 @@ const [webglError, setWebglError] = useState(false)
           true,
         )
       })
+
+      drainTextureQueue()
 
       const raycaster = new THREE.Raycaster()
       const pointer = new THREE.Vector2()
@@ -1010,6 +1023,10 @@ const [webglError, setWebglError] = useState(false)
 
         try {
           webglRenderer.render(scene, camera)
+          if (!firstFrameRendered) {
+            firstFrameRendered = true
+            setSceneReady(true)
+          }
         } catch (error) {
           console.error('ETE 007 gallery rendering failed:', error)
           setWebglError(true)
@@ -1112,6 +1129,13 @@ const [webglError, setWebglError] = useState(false)
           ref={mountRef}
           aria-label="Interactive circular ETE 007 exhibition with 52 photographs across three collections. Drag or scroll to explore and select an artwork."
         />
+
+        {!sceneReady && !webglError && (
+          <div className="gallery-loading gallery-loading-overlay" role="status">
+            <span className="gallery-loading-spinner" aria-hidden="true" />
+            <span>Preparing the gallery...</span>
+          </div>
+        )}
 
         {webglError && (
           <div className="gallery-error">

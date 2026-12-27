@@ -17,9 +17,19 @@ import RegistrationPage from './components/registration/RegistrationPage'
 
 
 import './App.css'
+import './components/gallery/GalleryLoading.css'
 import './site-footer.css'
 
 const GallerySection = lazy(() => import('./components/gallery/GallerySection'))
+
+function GalleryLoading() {
+  return (
+    <div className="gallery-loading gallery-loading-placeholder" role="status">
+      <span className="gallery-loading-spinner" aria-hidden="true" />
+      <span>Preparing the gallery...</span>
+    </div>
+  )
+}
 
 function DeferredGallery() {
   const ref = useRef<HTMLDivElement>(null)
@@ -41,7 +51,9 @@ function DeferredGallery() {
 
   return (
     <div id="gallery" ref={ref} className="gallery-container">
-      {ready && <Suspense fallback={null}><GallerySection /></Suspense>}
+      {ready ? (
+        <Suspense fallback={<GalleryLoading />}><GallerySection /></Suspense>
+      ) : <GalleryLoading />}
     </div>
   )
 }

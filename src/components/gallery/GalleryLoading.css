@@ -1,0 +1,28 @@
+/* A clear, lightweight state while the gallery code and 3D scene load. */
+.gallery-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #d7bc83;
+  background: #101116;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+.gallery-loading-placeholder { min-height: 100svh; }
+.gallery-loading-overlay { position: absolute; inset: 0; z-index: 10; }
+.gallery-loading-spinner {
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(197, 164, 93, .35);
+  border-top-color: #d7bc83;
+  border-radius: 50%;
+  animation: gallery-loading-spin .9s linear infinite;
+}
+@keyframes gallery-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .gallery-loading-spinner { animation: none; }
+}
