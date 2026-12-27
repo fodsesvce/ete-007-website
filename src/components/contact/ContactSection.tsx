@@ -1,13 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, Headphones, Mail, Phone } from 'lucide-react'
+import { ArrowRight, Mail, Phone } from 'lucide-react'
 import useContactReducedMotion from './useContactReducedMotion'
 import './ContactSection.css'
 
 const channels = [
   { icon: Mail, label: 'EVENT ENQUIRIES' },
   { icon: Phone, label: 'PHONE' },
-  { icon: Headphones, label: 'PARTICIPANT SUPPORT' },
 ]
 
 function FormDots() {
@@ -79,7 +78,14 @@ export default function ContactSection() {
                   <div className="contact-channel-icon"><Icon size={17} aria-hidden="true" /></div>
                   <div>
                     <span className="contact-file-label">{label}</span>
-                    <p>{label === 'EVENT ENQUIRIES' ? <a href="mailto:fodse@svce.ac.in">fodse@svce.ac.in</a> : 'Contact details coming soon.'}</p>
+                    {label === 'EVENT ENQUIRIES' ? (
+                      <p><a href="mailto:fodse@svce.ac.in">fodse@svce.ac.in</a></p>
+                    ) : (
+                      <>
+                        <p>General Secretary: <a href="tel:+917904066257">+91 79040 66257</a></p>
+                        <p>Chief Technical Officer: <a href="tel:+919585119687">+91 95851 19687</a></p>
+                      </>
+                    )}
                   </div>
                 </div>
               ))}
