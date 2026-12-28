@@ -2,6 +2,8 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import { validateRegistration, MAX_FILE_BYTES } from './registration-validation.js'
 
 const BUCKET = 'abstracts'
+// New submissions must be under 10 MB; existing signed uploads retain the old limit.
+const NEW_UPLOAD_LIMIT_BYTES = 10_000_000
 type Config = { url: string; key: string; intentSecret: string }
 type Intent = { id: string; path: string; name: string; mime: string; size: number; fields: Record<string, string>; exp: number }
 function configuration(): Config | null {
@@ -36,7 +38,7 @@ export async function prepare(config: Config, body: any, fetcher: typeof fetch =
   const name = typeof body?.fileName === 'string' ? body.fileName.trim() : ''
   const mime = typeof body?.fileType === 'string' ? body.fileType : ''
   const size = body?.fileSize
-  if (!name || name.length > 200 || /[\\/\x00-\x1f]/.test(name) || !Number.isSafeInteger(size) || size < 1 || size > MAX_FILE_BYTES) throw new Error('Invalid file')
+  if (!name || name.length > 200 || /[\\/\x00-\x1f]/.test(name) || !Number.isSafeInteger(size) || size < 1 || size >= NEW_UPLOAD_LIMIT_BYTES) throw new Error('Invalid file')
   const fields = { teamName: body.teamName, teamSize: String(body.teamSize), members: JSON.stringify(body.members) }
   validateRegistration(fields, { name, mime, bytes: headerFor() })
   const id = randomUUID(), ext = name.toLowerCase().split('.').pop(), path = `${id}.${ext}`

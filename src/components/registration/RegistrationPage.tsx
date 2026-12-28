@@ -48,7 +48,7 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
     setMessage('')
     if (!file) { setMessage('Choose your pitch deck as a PDF.'); return }
     if (!file.name.toLowerCase().endsWith('.pdf') || (file.type && file.type !== 'application/pdf')) { setMessage('The pitch deck must be a PDF file.'); return }
-    if (file.size > 20_000_000) { setMessage('The pitch deck must be 20 MB or smaller.'); return }
+    if (file.size >= 10_000_000) { setMessage('The pitch deck must be less than 10 MB.'); return }
     inFlight.current = true
     setStage('preparing')
     setBusy(true)
@@ -96,12 +96,7 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
             <p className="reg-dossier-eyebrow">REGISTRATION RECEIVED <span>//</span> ETE 007</p>
             <h1 id="success-heading" ref={successHeading} tabIndex={-1}>MISSION <em>RECEIVED.</em></h1>
             <p className="reg-dossier-description">Your team details and pitch deck have been received.</p>
-            <div className="reg-dossier-card">
-              <div className="reg-dossier-card-head"><div><h2>MISSION DOSSIER</h2><p>TEAM REGISTRATION <span>//</span> ETE 007</p></div><span className="reg-dossier-stamp">RECEIVED <b>//</b> 007</span></div>
-              <div className="reg-dossier-details"><div><span>TEAM NAME</span><strong>{teamName.trim()}</strong></div><div><span>TEAM SIZE</span><strong>{size} MEMBERS</strong><small>Including the team leader</small></div></div>
-              <div className="reg-dossier-card-footer"><span>STATUS: <b>REGISTRATION RECEIVED</b></span><span>PITCH DECK: <b>RECEIVED</b></span></div>
-            </div>
-            <section className="reg-whatsapp" aria-labelledby="whatsapp-heading" style={{ width: 'min(100%, 800px)', textAlign: 'left' }}>
+            <section className="reg-whatsapp" aria-labelledby="whatsapp-heading" style={{ width: 'min(100%, 800px)', textAlign: 'left', marginTop: 0, marginBottom: 28 }}>
               <div>
                 <p className="reg-card-kicker">PARTICIPANT UPDATES</p>
                 <h2 id="whatsapp-heading">Join the WhatsApp group</h2>
@@ -111,6 +106,11 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
                 <a href={WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer" className="reg-whatsapp-link">JOIN WHATSAPP GROUP <ArrowRight size={16} aria-hidden="true" /></a>
               ) : <span className="reg-whatsapp-unavailable">Group link coming soon</span>}
             </section>
+            <div className="reg-dossier-card">
+              <div className="reg-dossier-card-head"><div><h2>MISSION DOSSIER</h2><p>TEAM REGISTRATION <span>//</span> ETE 007</p></div><span className="reg-dossier-stamp">RECEIVED <b>//</b> 007</span></div>
+              <div className="reg-dossier-details"><div><span>TEAM NAME</span><strong>{teamName.trim()}</strong></div><div><span>TEAM SIZE</span><strong>{size} MEMBERS</strong><small>Including the team leader</small></div></div>
+              <div className="reg-dossier-card-footer"><span>STATUS: <b>REGISTRATION RECEIVED</b></span><span>PITCH DECK: <b>RECEIVED</b></span></div>
+            </div>
             <a className="reg-dossier-return" href="/" onClick={onHomeClick}>RETURN TO THE MISSION <ArrowRight size={17} aria-hidden="true" /></a>
           </section>
           <footer className="reg-dossier-footer"><span>ETE 007 <b>//</b> EASE THE ERROR — 7TH EDITION</span><span>YOUR REGISTRATION IS COMPLETE</span></footer>
@@ -169,14 +169,14 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
 
             <section className="reg-card reg-abstract" aria-labelledby="abstract-heading">
               <div className="reg-card-heading"><div className="reg-card-number">03</div><div><p className="reg-card-kicker">YOUR IDEA, ON RECORD</p><h2 id="abstract-heading">Upload your Pitch Deck</h2><p>Share the idea your team is ready to bring to life.</p></div><FileText className="reg-heading-icon" size={20} aria-hidden="true" /></div>
-              <label className="reg-upload"><UploadCloud size={25} aria-hidden="true" /><span className="reg-upload-title">{file ? file.name : 'Choose your pitch deck'}</span><span>{file ? `${(file.size / 1_000_000).toFixed(2)} MB · Select to change` : 'PDF only · Maximum 20 MB'}</span><input required type="file" accept=".pdf,application/pdf" onChange={(event) => setFile(event.target.files?.[0] || null)} /></label>
+              <label className="reg-upload"><UploadCloud size={25} aria-hidden="true" /><span className="reg-upload-title">{file ? file.name : 'Choose your pitch deck'}</span><span>{file ? `${(file.size / 1_000_000).toFixed(2)} MB · Select to change` : 'PDF only · Less than 10 MB'}</span><input required type="file" accept=".pdf,application/pdf" onChange={(event) => setFile(event.target.files?.[0] || null)} /></label>
             </section>
             <p className="reg-message" role="status" aria-live="polite" tabIndex={-1} ref={errorRef}>{message}</p>
             <button className="reg-submit" type="submit" disabled={busy}>{busy ? 'SUBMITTING...' : 'SUBMIT REGISTRATION'} <ArrowRight size={17} aria-hidden="true" /></button>
             <p className="reg-footer-note"><LockKeyhole size={14} aria-hidden="true" /> Review your team details before submitting.</p>
           </form>
 
-          <aside className="reg-sidebar" aria-label="Registration summary"><div className="reg-summary"><p className="reg-card-kicker">MISSION DOSSIER <span>/ 007</span></p><h2>Registration<br /><em>briefing.</em></h2><p>Everything you need to complete your team’s entry.</p><div className="reg-summary-line" /><div className="reg-summary-item"><span>01</span><div><strong>Form your team</strong><small>4–6 members, including your leader</small></div></div><div className="reg-summary-item"><span>02</span><div><strong>Complete the roster</strong><small>Contact and academic details for all</small></div></div><div className="reg-summary-item"><span>03</span><div><strong>Attach your pitch deck</strong><small>PDF only · Up to 20 MB</small></div></div><div className="reg-summary-bottom"><ShieldCheck size={17} aria-hidden="true" /><span>ETE 007 <b> / </b> OPERATION: INNOVATION</span></div></div></aside>
+          <aside className="reg-sidebar" aria-label="Registration summary"><div className="reg-summary"><p className="reg-card-kicker">MISSION DOSSIER <span>/ 007</span></p><h2>Registration<br /><em>briefing.</em></h2><p>Everything you need to complete your team’s entry.</p><div className="reg-summary-line" /><div className="reg-summary-item"><span>01</span><div><strong>Form your team</strong><small>4–6 members, including your leader</small></div></div><div className="reg-summary-item"><span>02</span><div><strong>Complete the roster</strong><small>Contact and academic details for all</small></div></div><div className="reg-summary-item"><span>03</span><div><strong>Attach your pitch deck</strong><small>PDF only · Less than 10 MB</small></div></div><div className="reg-summary-bottom"><ShieldCheck size={17} aria-hidden="true" /><span>ETE 007 <b> / </b> OPERATION: INNOVATION</span></div></div></aside>
         </div>
         <footer className="reg-page-footer"><span>FODSE <b>/</b> SVCE</span><span>ETE 007 — EASE THE ERROR</span></footer>
       </div>
