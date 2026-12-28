@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import type { Track } from './trackData'
 import TemplateDownload from './TemplateDownload'
 import './BookCarousel3D.css'
+import { startVisibleAnimation } from '../../lib/visibleAnimation'
 
 interface BookCarousel3DProps {
   tracks: Track[]
@@ -30,9 +31,34 @@ export default function BookCarousel3D({
   const sceneRef = useRef<HTMLDivElement>(null)
   const wrapperRefs = useRef<Array<HTMLDivElement | null>>([])
   const progressRef = useRef<HTMLDivElement>(null)
-  const rafRef = useRef<number | null>(null)
 
   const [activeIndex, setActiveIndex] = useState(0)
+  const [nearBooks, setNearBooks] = useState(false)
+
+  // Begin preparing the selected and nearby covers only as the shelf approaches.
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (!scene) return
+    if (!('IntersectionObserver' in window)) { setNearBooks(true); return }
+    const observer = new IntersectionObserver(([entry]) => setNearBooks(entry.isIntersecting), { rootMargin: '600px 0px' })
+    observer.observe(scene)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!nearBooks) return
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+    if (connection?.saveData || /^(slow-2g|2g)$/.test(connection?.effectiveType || '')) return
+    const images = [activeIndex, activeIndex + 1, activeIndex - 1]
+      .filter((index) => index >= 0 && index < tracks.length)
+      .map((index) => {
+        const image = new Image()
+        image.decoding = 'async'
+        image.src = tracks[index].coverImage
+        return image
+      })
+    return () => { images.forEach((image) => { image.onload = null; image.onerror = null }) }
+  }, [activeIndex, nearBooks, tracks])
 
   // All books retain Book 1 dimensions.
   const BOOK_HEIGHT = tracks[0]?.height || 360
@@ -88,7 +114,8 @@ export default function BookCarousel3D({
 
   // Main animation loop.
   useEffect(() => {
-    if (tracks.length === 0) return
+    const sceneElement = sceneRef.current
+    if (tracks.length === 0 || !sceneElement) return
 
     const spineWidths = tracks.map(() => BOOK_SPINE_WIDTH)
 
@@ -252,16 +279,10 @@ export default function BookCarousel3D({
         progressRef.current.style.width = `${progress}%`
       }
 
-      rafRef.current = requestAnimationFrame(animate)
     }
 
-    rafRef.current = requestAnimationFrame(animate)
-
-    return () => {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current)
-      }
-    }
+    const animation = startVisibleAnimation(sceneElement, animate)
+    return () => animation.dispose()
   }, [tracks, clampIndex, BOOK_SPINE_WIDTH, BOOK_HEIGHT])
 
   // Mouse wheel navigation is restricted to the bookshelf.

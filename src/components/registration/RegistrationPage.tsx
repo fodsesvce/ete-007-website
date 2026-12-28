@@ -101,6 +101,16 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
               <div className="reg-dossier-details"><div><span>TEAM NAME</span><strong>{teamName.trim()}</strong></div><div><span>TEAM SIZE</span><strong>{size} MEMBERS</strong><small>Including the team leader</small></div></div>
               <div className="reg-dossier-card-footer"><span>STATUS: <b>REGISTRATION RECEIVED</b></span><span>PITCH DECK: <b>RECEIVED</b></span></div>
             </div>
+            <section className="reg-whatsapp" aria-labelledby="whatsapp-heading" style={{ width: 'min(100%, 800px)', textAlign: 'left' }}>
+              <div>
+                <p className="reg-card-kicker">PARTICIPANT UPDATES</p>
+                <h2 id="whatsapp-heading">Join the WhatsApp group</h2>
+                <p>Get hackathon results and event updates in the participants’ group.</p>
+              </div>
+              {WHATSAPP_GROUP_URL ? (
+                <a href={WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer" className="reg-whatsapp-link">JOIN WHATSAPP GROUP <ArrowRight size={16} aria-hidden="true" /></a>
+              ) : <span className="reg-whatsapp-unavailable">Group link coming soon</span>}
+            </section>
             <a className="reg-dossier-return" href="/" onClick={onHomeClick}>RETURN TO THE MISSION <ArrowRight size={17} aria-hidden="true" /></a>
           </section>
           <footer className="reg-dossier-footer"><span>ETE 007 <b>//</b> EASE THE ERROR — 7TH EDITION</span><span>YOUR REGISTRATION IS COMPLETE</span></footer>
@@ -160,16 +170,6 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
             <section className="reg-card reg-abstract" aria-labelledby="abstract-heading">
               <div className="reg-card-heading"><div className="reg-card-number">03</div><div><p className="reg-card-kicker">YOUR IDEA, ON RECORD</p><h2 id="abstract-heading">Upload your Pitch Deck</h2><p>Share the idea your team is ready to bring to life.</p></div><FileText className="reg-heading-icon" size={20} aria-hidden="true" /></div>
               <label className="reg-upload"><UploadCloud size={25} aria-hidden="true" /><span className="reg-upload-title">{file ? file.name : 'Choose your pitch deck'}</span><span>{file ? `${(file.size / 1_000_000).toFixed(2)} MB · Select to change` : 'PDF only · Maximum 20 MB'}</span><input required type="file" accept=".pdf,application/pdf" onChange={(event) => setFile(event.target.files?.[0] || null)} /></label>
-            </section>
-            <section className="reg-whatsapp" aria-labelledby="whatsapp-heading">
-              <div>
-                <p className="reg-card-kicker">PARTICIPANT UPDATES</p>
-                <h2 id="whatsapp-heading">Join the WhatsApp group</h2>
-                <p>Get hackathon results and event updates in the participants’ group.</p>
-              </div>
-              {WHATSAPP_GROUP_URL ? (
-                <a href={WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer" className="reg-whatsapp-link">JOIN WHATSAPP GROUP <ArrowRight size={16} aria-hidden="true" /></a>
-              ) : <span className="reg-whatsapp-unavailable">Group link coming soon</span>}
             </section>
             <p className="reg-message" role="status" aria-live="polite" tabIndex={-1} ref={errorRef}>{message}</p>
             <button className="reg-submit" type="submit" disabled={busy}>{busy ? 'SUBMITTING...' : 'SUBMIT REGISTRATION'} <ArrowRight size={17} aria-hidden="true" /></button>

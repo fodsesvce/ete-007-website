@@ -792,11 +792,6 @@ const [webglError, setWebglError] = useState(false)
   focusedRef.current = selected.artwork
 }
 
-      const walk = (distance: number) => {
-        setFocus(null)
-        goal += distance
-      }
-
       const collectionAtGoal = () => {
         const angle = ((goal + boardApproach) % TAU + TAU) % TAU
         const slot = Math.floor((angle + 0.00001) / outerStep) % outerEntries.length
@@ -805,6 +800,26 @@ const [webglError, setWebglError] = useState(false)
           if (slot >= collectionStartSlots[i]) index = i
         }
         return index
+      }
+
+      // When visitors move between collections, load the destination first.
+      // Existing requests continue; placeholders stay visible until images arrive.
+      let prioritizedCollection = 0
+      const prioritizeGoal = () => {
+        const current = collectionAtGoal()
+        if (current === prioritizedCollection) return
+        prioritizedCollection = current
+        textureQueue.sort((a, b) =>
+          ((a.priority - current + collections.length) % collections.length) -
+          ((b.priority - current + collections.length) % collections.length),
+        )
+        drainTextureQueue()
+      }
+
+      const walk = (distance: number) => {
+        setFocus(null)
+        goal += distance
+        prioritizeGoal()
       }
 
       const nextCollection = (direction: number) => {
@@ -845,6 +860,7 @@ const [webglError, setWebglError] = useState(false)
 
       const walkWithoutClearing = (distance: number) => {
         goal += distance
+        prioritizeGoal()
       }
 
       const onPointerDown = (event: PointerEvent) => {
