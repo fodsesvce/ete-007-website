@@ -224,19 +224,6 @@
   font-size: 20px;
 }
 
-.gallery-error a,
-.gallery-error button {
-  color: #e3bd78;
-}
-
-.gallery-error button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid currentColor;
-  background: transparent;
-  cursor: pointer;
-}
-
 .gallery-error small {
   color: #92918b;
   font-family: 'IBM Plex Mono', monospace;

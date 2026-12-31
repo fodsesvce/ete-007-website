@@ -26,7 +26,7 @@ export default function TimelineSection() {
   const [activePhase, setActivePhase] = useState(-1)
   const [pending, setPending] = useState<PendingImage | null>(null)
   const [loadingDirection, setLoadingDirection] = useState<Direction | null>(null)
-  const [failedPhase, setFailedPhase] = useState<number | null>(null)
+  const [loadError, setLoadError] = useState(false)
   const busyRef = useRef(false)
   const requestRef = useRef(0)
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -48,15 +48,13 @@ export default function TimelineSection() {
       cancelTransition()
       setPending(null)
       setLoadingDirection(null)
-      setFailedPhase(null)
+      setLoadError(false)
       setIsMobile(media.matches)
     }
-    if (media.addEventListener) media.addEventListener('change', updateScreenSize)
-    else media.addListener(updateScreenSize)
+    media.addEventListener('change', updateScreenSize)
     return () => {
       cancelTransition()
-      if (media.removeEventListener) media.removeEventListener('change', updateScreenSize)
-      else media.removeListener(updateScreenSize)
+      media.removeEventListener('change', updateScreenSize)
     }
   }, [])
 
@@ -67,7 +65,7 @@ export default function TimelineSection() {
 
     busyRef.current = true
     setLoadingDirection(direction)
-    setFailedPhase(null)
+    setLoadError(false)
     const request = ++requestRef.current
     const src = framePath(nextIndex, isMobile)
     const image = new Image()
@@ -80,7 +78,7 @@ export default function TimelineSection() {
       loadTimerRef.current = null
       busyRef.current = false
       setLoadingDirection(null)
-      setFailedPhase(nextIndex)
+      setLoadError(true)
     }
 
     image.onload = () => {
@@ -112,14 +110,12 @@ export default function TimelineSection() {
     <section className="timeline-section" id="timeline">
       <div className="timeline-slide">
         <img
-          key={framePath(activePhase, isMobile)}
           src={framePath(activePhase, isMobile)}
           alt={isIntro ? 'ETE 7.0 classified timeline opening' : `Timeline ${currentPhase?.label}`}
           className="timeline-background-image"
           loading="lazy"
           draggable={false}
           decoding="async"
-          onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
         />
         {pending && (
           <img
@@ -166,16 +162,7 @@ export default function TimelineSection() {
           {loadingDirection === 'right' ? <span className="timeline-arrow-spinner" aria-hidden="true" /> : <ChevronRight size={27} strokeWidth={1.5} />}
         </button>
       )}
-      {failedPhase !== null && (
-        <div className="timeline-load-error">
-          <p role="status">Could not load the image. Please try the arrow again.</p>
-          <button type="button" onClick={() => {
-            activePhaseRef.current = failedPhase
-            setActivePhase(failedPhase)
-            setFailedPhase(null)
-          }}>Continue without image</button>
-        </div>
-      )}
+      {loadError && <p className="timeline-load-error" role="status">Could not load the image. Please try the arrow again.</p>}
       <div className="timeline-bottom-line">
         <span className="timeline-bottom-progress" style={{ width: isIntro ? '0%' : `${(activePhase / (phases.length - 1)) * 100}%` }} />
       </div>

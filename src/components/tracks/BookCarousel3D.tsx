@@ -4,7 +4,6 @@ import type React from 'react'
 import { X } from 'lucide-react'
 import type { Track } from './trackData'
 import TemplateDownload from './TemplateDownload'
-import TrackCover from './TrackCover'
 import './BookCarousel3D.css'
 import { startVisibleAnimation } from '../../lib/visibleAnimation'
 
@@ -34,29 +33,32 @@ export default function BookCarousel3D({
   const progressRef = useRef<HTMLDivElement>(null)
 
   const [activeIndex, setActiveIndex] = useState(0)
-  const [preparedCovers, setPreparedCovers] = useState<Set<number>>(() => new Set())
-  const canObserve = typeof IntersectionObserver !== 'undefined'
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-  const preloadDistance = connection?.saveData || /^(slow-2g|2g)$/.test(connection?.effectiveType || '') ? 0 : 1
+  const [nearBooks, setNearBooks] = useState(false)
 
   // Begin preparing the selected and nearby covers only as the shelf approaches.
   useEffect(() => {
     const scene = sceneRef.current
-    if (!scene || !canObserve) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      const first = Math.max(0, activeIndex - preloadDistance)
-      const last = Math.min(tracks.length - 1, activeIndex + preloadDistance)
-      setPreparedCovers((previous) => {
-        const covers = new Set(previous)
-        for (let index = first; index <= last; index++) covers.add(index)
-        return covers.size === previous.size ? previous : covers
-      })
-      observer.disconnect()
-    }, { rootMargin: '600px 0px' })
+    if (!scene) return
+    if (!('IntersectionObserver' in window)) { setNearBooks(true); return }
+    const observer = new IntersectionObserver(([entry]) => setNearBooks(entry.isIntersecting), { rootMargin: '600px 0px' })
     observer.observe(scene)
     return () => observer.disconnect()
-  }, [activeIndex, canObserve, preloadDistance, tracks.length])
+  }, [])
+
+  useEffect(() => {
+    if (!nearBooks) return
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+    if (connection?.saveData || /^(slow-2g|2g)$/.test(connection?.effectiveType || '')) return
+    const images = [activeIndex, activeIndex + 1, activeIndex - 1]
+      .filter((index) => index >= 0 && index < tracks.length)
+      .map((index) => {
+        const image = new Image()
+        image.decoding = 'async'
+        image.src = tracks[index].coverImage
+        return image
+      })
+    return () => { images.forEach((image) => { image.onload = null; image.onerror = null }) }
+  }, [activeIndex, nearBooks, tracks])
 
   // All books retain Book 1 dimensions.
   const BOOK_HEIGHT = tracks[0]?.height || 360
@@ -481,8 +483,13 @@ export default function BookCarousel3D({
                         color: track.textColor,
                       }}
                     >
-                      <TrackCover track={track}
-                        requested={preparedCovers.has(index) || (!canObserve && Math.abs(index - activeIndex) <= preloadDistance)}
+                      <img
+                        className="ete-book-cover-image"
+                        src={track.coverImage}
+                        alt={`${track.title} track cover`}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
                       />
                     </div>
 
