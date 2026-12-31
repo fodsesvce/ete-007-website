@@ -1,4 +1,5 @@
-﻿
+﻿import BookCover from './BookCover'
+
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, BookOpen, X } from 'lucide-react'
@@ -212,14 +213,7 @@ export default function BookReadingView({
             </div>
 
             <div className="ete-reading-book-frame">
-              <img
-                src={track.coverImage}
-                alt={`${track.title} book cover`}
-                loading="lazy"
-                decoding="async"
-                className="ete-reading-book-cover"
-                draggable={false}
-              />
+              <BookCover track={track} className="ete-reading-book-cover" lazy />
             </div>
 
             <div className="ete-reading-book-caption">

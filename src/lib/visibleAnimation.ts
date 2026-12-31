@@ -27,7 +27,6 @@ export function startVisibleAnimation(
   }
   const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(
     ([entry]) => { visible = entry.isIntersecting; refresh() },
-    { rootMargin: '200px 0px' },
   )
   observer?.observe(element)
   document.addEventListener('visibilitychange', refresh)

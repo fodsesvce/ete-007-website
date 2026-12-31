@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import { X } from 'lucide-react'
 import type { Track } from './trackData'
+import BookCover from './BookCover'
 import TemplateDownload from './TemplateDownload'
 import './BookCarousel3D.css'
 import { startVisibleAnimation } from '../../lib/visibleAnimation'
@@ -34,31 +35,17 @@ export default function BookCarousel3D({
 
   const [activeIndex, setActiveIndex] = useState(0)
   const [nearBooks, setNearBooks] = useState(false)
+  const [destination, setDestination] = useState(0)
+  const wakeAnimation = useRef(() => {})
 
-  // Begin preparing the selected and nearby covers only as the shelf approaches.
   useEffect(() => {
     const scene = sceneRef.current
     if (!scene) return
     if (!('IntersectionObserver' in window)) { setNearBooks(true); return }
-    const observer = new IntersectionObserver(([entry]) => setNearBooks(entry.isIntersecting), { rootMargin: '600px 0px' })
+    const observer = new IntersectionObserver(([entry]) => setNearBooks(entry.isIntersecting))
     observer.observe(scene)
     return () => observer.disconnect()
   }, [])
-
-  useEffect(() => {
-    if (!nearBooks) return
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-    if (connection?.saveData || /^(slow-2g|2g)$/.test(connection?.effectiveType || '')) return
-    const images = [activeIndex, activeIndex + 1, activeIndex - 1]
-      .filter((index) => index >= 0 && index < tracks.length)
-      .map((index) => {
-        const image = new Image()
-        image.decoding = 'async'
-        image.src = tracks[index].coverImage
-        return image
-      })
-    return () => { images.forEach((image) => { image.onload = null; image.onerror = null }) }
-  }, [activeIndex, nearBooks, tracks])
 
   // All books retain Book 1 dimensions.
   const BOOK_HEIGHT = tracks[0]?.height || 360
@@ -88,6 +75,7 @@ export default function BookCarousel3D({
       : -1
 
     stateRef.current.opened = openedIndex
+    wakeAnimation.current()
   }, [readingTrack, tracks])
 
   // Always initialise the bookshelf at Book 1.
@@ -106,6 +94,7 @@ export default function BookCarousel3D({
     state.lastActive = -1
 
     setActiveIndex(0)
+    setDestination(0)
 
   if (progressRef.current) {
     progressRef.current.style.width = '0%'
@@ -118,14 +107,26 @@ export default function BookCarousel3D({
     if (tracks.length === 0 || !sceneElement) return
 
     const spineWidths = tracks.map(() => BOOK_SPINE_WIDTH)
+    let dirty = true
+    let layoutScale = 1
+    const bookshelfWidth = OPEN_WIDTH + (tracks.length - 1) * (BOOK_SPINE_WIDTH + BOOK_GAP)
+    const measure = () => {
+      const widthScale = Math.max(0, sceneElement.clientWidth - 32) / bookshelfWidth
+      const heightScale = Math.max(0, sceneElement.clientHeight - 28) / BOOK_HEIGHT
+      layoutScale = Math.min(1, Math.max(0.7, widthScale), heightScale)
+    }
+    measure()
 
     const animate = () => {
       const state = stateRef.current
+      dirty = false
 
       state.current += (state.target - state.current) * 0.085
 
       if (Math.abs(state.target - state.current) < 0.0005) {
         state.current = state.target
+      } else {
+        dirty = true
       }
 
       const positions: number[] = []
@@ -170,35 +171,6 @@ export default function BookCarousel3D({
         setActiveIndex(currentActive)
       }
 
-      // Responsive fit calculation.
-      // Fit the complete bookshelf, not just the selected cover.
-      const scene = sceneRef.current
-
-      let layoutScale = 1
-
-      if (scene) {
-        const availableWidth = Math.max(0, scene.clientWidth - 32)
-        const availableHeight = Math.max(0, scene.clientHeight - 28)
-
-        // Total horizontal space required for:
-        // one open cover + all remaining spines + their gaps.
-        const bookshelfWidth =
-          OPEN_WIDTH +
-          (tracks.length - 1) * (BOOK_SPINE_WIDTH + BOOK_GAP)
-
-        const widthScale =
-          bookshelfWidth > 0
-            ? availableWidth / bookshelfWidth
-            : 1
-
-        const heightScale =
-          BOOK_HEIGHT > 0
-            ? availableHeight / BOOK_HEIGHT
-            : 1
-
-        layoutScale = Math.min(1, Math.max(0.7, widthScale), heightScale)
-      }
-
       wrapperRefs.current.forEach((element, index) => {
         if (!element) return
 
@@ -222,6 +194,11 @@ export default function BookCarousel3D({
         state.openness[index] +=
           (targetOpen - state.openness[index]) * 0.075
 
+        if (Math.abs(targetOpen - state.openness[index]) < 0.0005) {
+          state.openness[index] = targetOpen
+        } else {
+          dirty = true
+        }
         const openProgress = state.openness[index]
 
         const riseProgress = smoothstep(
@@ -281,8 +258,21 @@ export default function BookCarousel3D({
 
     }
 
-    const animation = startVisibleAnimation(sceneElement, animate)
-    return () => animation.dispose()
+    const animation = startVisibleAnimation(sceneElement, animate, () => dirty)
+    wakeAnimation.current = () => {
+      dirty = true
+      animation.refresh()
+    }
+    const observer = new ResizeObserver(() => {
+      measure()
+      wakeAnimation.current()
+    })
+    observer.observe(sceneElement)
+    return () => {
+      observer.disconnect()
+      animation.dispose()
+      wakeAnimation.current = () => {}
+    }
   }, [tracks, clampIndex, BOOK_SPINE_WIDTH, BOOK_HEIGHT])
 
   // Mouse wheel navigation is restricted to the bookshelf.
@@ -303,6 +293,8 @@ export default function BookCarousel3D({
       stateRef.current.target = clampIndex(
         stateRef.current.target + Math.sign(movement) * 0.32,
       )
+      setDestination(-1)
+      wakeAnimation.current()
     }
 
     scene.addEventListener('wheel', handleWheel, {
@@ -345,6 +337,7 @@ export default function BookCarousel3D({
 
     if (Math.abs(distance) > 5) {
       state.dragged = true
+      setDestination(-1)
     }
 
     const sensitivity = isMobile ? 0.0045 : 0.009
@@ -352,6 +345,7 @@ export default function BookCarousel3D({
     state.target = clampIndex(
       state.scrollStart + distance * -sensitivity,
     )
+    wakeAnimation.current()
   }
 
   const handlePointerUp = (
@@ -367,7 +361,14 @@ export default function BookCarousel3D({
 
     if (window.innerWidth <= 768 && state.dragged) {
       state.target = clampIndex(Math.round(state.target))
+      wakeAnimation.current()
     }
+  }
+
+  const selectBook = (index: number) => {
+    stateRef.current.target = index
+    setDestination(index)
+    wakeAnimation.current()
   }
 
   const handleBookClick = (index: number) => {
@@ -383,11 +384,12 @@ export default function BookCarousel3D({
     if (Math.round(state.current) === index) {
       onOpenTrack(tracks[index], index)
     } else {
-      state.target = index
+      selectBook(index)
     }
   }
 
   const activeTrack = tracks[activeIndex]
+  const preparingDestination = destination !== activeIndex
 
   return (
     <div className="ete-book-carousel">
@@ -407,7 +409,7 @@ export default function BookCarousel3D({
       }`}
       onClick={() => {
         if (stateRef.current.opened !== -1) return
-        stateRef.current.target = index
+        selectBook(index)
       }}
       disabled={Boolean(readingTrack)}
       aria-pressed={activeIndex === index}
@@ -458,7 +460,7 @@ export default function BookCarousel3D({
                     if (activeIndex === index) {
                       onOpenTrack(track, index)
                     } else {
-                      stateRef.current.target = index
+                      selectBook(index)
                     }
                   }
                 }}
@@ -483,13 +485,11 @@ export default function BookCarousel3D({
                         color: track.textColor,
                       }}
                     >
-                      <img
+                      <BookCover
+                        track={track}
                         className="ete-book-cover-image"
-                        src={track.coverImage}
-                        alt={`${track.title} track cover`}
-                        loading="lazy"
-                        decoding="async"
-                        draggable={false}
+                        show={nearBooks && (Math.abs(index - activeIndex) <= 1 || index === destination)}
+                        priority={index === destination && preparingDestination || index === activeIndex}
                       />
                     </div>
 
@@ -563,7 +563,7 @@ export default function BookCarousel3D({
       </div>
 
       {/* Mobile swipe guidance. CSS controls its mobile-only visibility. */}
-      <div className="ete-book-swipe-hint" aria-hidden="true">
+      <div className={nearBooks ? "ete-book-swipe-hint" : "ete-book-swipe-hint is-paused"} aria-hidden="true">
         <span className="ete-book-swipe-arrow">←</span>
         <span>SWIPE LEFT TO EXPLORE</span>
         <span className="ete-book-swipe-arrow">←</span>

@@ -64,7 +64,7 @@ const collections: GalleryArtwork[][] = collectionData.map((group) =>
       code: `${group.prefix}-${String(number).padStart(3, '0')}`,
       accent: group.accent,
       subtitle: group.subtitle,
-      image: `/images/gallery/${group.folder}/${group.imagePrefix}${number}.webp`,
+      image: `/images/gallery/${group.folder}/${group.imagePrefix}${number}-960.webp`,
     }
   }),
 )
@@ -352,6 +352,11 @@ const [webglError, setWebglError] = useState(false)
     let renderFailed = false
     let animation: ReturnType<typeof startVisibleAnimation> | null = null
     let firstFrameRendered = false
+    let needsRender = true
+    const invalidate = () => {
+      needsRender = true
+      animation?.refresh()
+    }
     let renderer: THREE.WebGLRenderer | null = null
     let resizeObserver: ResizeObserver | null = null
 
@@ -566,61 +571,44 @@ const [webglError, setWebglError] = useState(false)
       const clickablePrints: {
         object: THREE.Group
         artwork: GalleryArtwork
+        angle: number
+        material: THREE.MeshBasicMaterial
+        requested: boolean
       }[] = []
 
       const textureLoader = new THREE.TextureLoader()
-      const textureQueue: Array<{ priority: number; load: () => void }> = []
-      const MAX_TEXTURE_LOADS = 4
+      const MAX_TEXTURE_LOADS = 3
       let activeTextureLoads = 0
 
-      const drainTextureQueue = () => {
-        while (!disposed && activeTextureLoads < MAX_TEXTURE_LOADS && textureQueue.length) {
-          activeTextureLoads += 1
-          textureQueue.shift()?.load()
+      const loadArtwork = (print: (typeof clickablePrints)[number]) => {
+        print.requested = true
+        activeTextureLoads += 1
+        const complete = () => {
+          activeTextureLoads -= 1
+          if (!disposed) invalidate()
         }
-      }
 
-      const getArtworkTexture = (artwork: GalleryArtwork) => {
-        const placeholder = trackTexture(createPlaceholderTexture(artwork))
-        textureQueue.push({ priority: collectionNames.indexOf(artwork.collection), load: () => {
-          const complete = () => {
-            activeTextureLoads -= 1
-            drainTextureQueue()
-          }
-          const loadedTexture = textureLoader.load(
-            artwork.image,
-            (texture) => {
-              if (disposed) {
-                texture.dispose()
-                complete()
-                return
-              }
+        const pending = textureLoader.load(
+          print.artwork.image,
+          (texture) => {
+            if (!disposed) {
               texture.colorSpace = THREE.SRGBColorSpace
               texture.anisotropy = 2
-              texture.minFilter = THREE.LinearMipmapLinearFilter
-              texture.magFilter = THREE.LinearFilter
-              texture.generateMipmaps = true
-              texture.needsUpdate = true
-              const print = clickablePrints.find((item) => item.artwork.code === artwork.code)
-              if (print) {
-                const mesh = print.object.children[1] as THREE.Mesh
-                const material = mesh.material as THREE.MeshBasicMaterial
-                material.map = texture
-                material.needsUpdate = true
-                placeholder.dispose()
-                textures.delete(placeholder)
-              }
-              complete()
-            },
-            undefined,
-            () => {
-              if (!disposed) console.warn(`ETE 007 gallery: Could not load ${artwork.image}`)
-              complete()
-            },
-          )
-          trackTexture(loadedTexture)
-        } })
-        return placeholder
+              const placeholder = print.material.map
+              print.material.map = texture
+              placeholder?.dispose()
+              if (placeholder) textures.delete(placeholder)
+            }
+            complete()
+          },
+          undefined,
+          () => {
+            pending.dispose()
+            textures.delete(pending)
+            complete()
+          },
+        )
+        trackTexture(pending)
       }
 
       const frameGeometry = trackGeometry(new THREE.BoxGeometry(3.65, 2.55, 0.18))
@@ -649,7 +637,7 @@ const [webglError, setWebglError] = useState(false)
         const group = new THREE.Group()
 
         const frame = new THREE.Mesh(frameGeometry, frameMaterial)
-        const placeholder = getArtworkTexture(artwork)
+        const placeholder = trackTexture(createPlaceholderTexture(artwork))
 
         const printMaterial = trackMaterial(
   new THREE.MeshBasicMaterial({
@@ -660,7 +648,6 @@ const [webglError, setWebglError] = useState(false)
         const print = new THREE.Mesh(printGeometry, printMaterial)
 
         print.position.z = 0.096
-        // Keep the print as child 1: asynchronous texture replacement relies on it.
         group.add(frame, print)
         // Shared shadow geometry adds depth without dynamic shadow maps.
         const shadow = new THREE.Mesh(shadowGeometry, shadowMaterial)
@@ -685,7 +672,7 @@ const [webglError, setWebglError] = useState(false)
         group.rotation.y = facesOutward ? angle : angle + Math.PI
         scene.add(group)
 
-        clickablePrints.push({ object: group, artwork })
+        clickablePrints.push({ object: group, artwork, angle, material: printMaterial, requested: false })
         addSpot(angle, radius)
       }
 
@@ -751,10 +738,6 @@ const [webglError, setWebglError] = useState(false)
         )
       })
 
-      // Start with the inauguration collection on both walls.
-      textureQueue.sort((a, b) => a.priority - b.priority)
-      drainTextureQueue()
-
       const raycaster = new THREE.Raycaster()
       const pointer = new THREE.Vector2()
       const clickableObjects = clickablePrints.map((item) => item.object)
@@ -785,11 +768,13 @@ const [webglError, setWebglError] = useState(false)
   if (!selected) {
     focus = null
     focusedRef.current = null
+    invalidate()
     return
   }
 
   focus = selected.object
   focusedRef.current = selected.artwork
+  invalidate()
 }
 
       const collectionAtGoal = () => {
@@ -802,24 +787,37 @@ const [webglError, setWebglError] = useState(false)
         return index
       }
 
-      // When visitors move between collections, load the destination first.
-      // Existing requests continue; placeholders stay visible until images arrive.
-      let prioritizedCollection = 0
-      const prioritizeGoal = () => {
-        const current = collectionAtGoal()
-        if (current === prioritizedCollection) return
-        prioritizedCollection = current
-        textureQueue.sort((a, b) =>
-          ((a.priority - current + collections.length) % collections.length) -
-          ((b.priority - current + collections.length) % collections.length),
-        )
-        drainTextureQueue()
+      // The camera looks ahead along the ring. Prepare both walls near its
+      // destination and along the portion of the walkway it is passing.
+      const distanceAhead = (angle: number, cameraAngle: number) => {
+        const difference = angle - (cameraAngle + Math.PI / 2)
+        return THREE.MathUtils.euclideanModulo(difference + Math.PI, TAU) - Math.PI
+      }
+      const loadNearbyArt = () => {
+        if (activeTextureLoads >= MAX_TEXTURE_LOADS) return
+        const candidates = clickablePrints.flatMap((print) => {
+          if (print.requested) return []
+          if (print.object === focus) return [{ print, priority: -1 }]
+          const ahead = distanceAhead(print.angle, goal)
+          const visibleAhead = distanceAhead(print.angle, current)
+          if (ahead >= -0.12 && ahead <= 0.8) {
+            return [{ print, priority: Math.abs(ahead - 0.25) }]
+          }
+          if (!focus && visibleAhead >= -0.12 && visibleAhead <= 0.8) {
+            return [{ print, priority: 1 + Math.abs(visibleAhead - 0.25) }]
+          }
+          return []
+        })
+        candidates.sort((a, b) => a.priority - b.priority)
+        for (const { print } of candidates.slice(0, MAX_TEXTURE_LOADS - activeTextureLoads)) {
+          loadArtwork(print)
+        }
       }
 
       const walk = (distance: number) => {
         setFocus(null)
         goal += distance
-        prioritizeGoal()
+        invalidate()
       }
 
       const nextCollection = (direction: number) => {
@@ -860,7 +858,7 @@ const [webglError, setWebglError] = useState(false)
 
       const walkWithoutClearing = (distance: number) => {
         goal += distance
-        prioritizeGoal()
+        invalidate()
       }
 
       const onPointerDown = (event: PointerEvent) => {
@@ -893,7 +891,7 @@ const [webglError, setWebglError] = useState(false)
           }
         }
 
-        const selected = pick(event)
+        const selected = !dragging && event.pointerType === 'mouse' && pick(event)
 
         webglRenderer.domElement.style.cursor = dragging
           ? 'grabbing'
@@ -969,6 +967,7 @@ const [webglError, setWebglError] = useState(false)
 
         webglRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
         webglRenderer.setSize(w, h, false)
+        invalidate()
       }
 
       const onContextLost = (event: Event) => {
@@ -996,7 +995,8 @@ const [webglError, setWebglError] = useState(false)
 
         const easing = reducedMotion ? 1 : 1 - Math.exp(-delta * 5)
 
-        current += (goal - current) * easing
+        current = Math.abs(goal - current) < 0.0001 ? goal : current + (goal - current) * easing
+        loadNearbyArt()
         const angle = -current
 
         if (focus) {
@@ -1034,6 +1034,15 @@ const [webglError, setWebglError] = useState(false)
           currentLook.lerp(targetLook, easing)
         }
 
+        const settled = current === goal &&
+          currentPosition.distanceToSquared(targetPosition) < 0.000001 &&
+          currentLook.distanceToSquared(targetLook) < 0.000001
+        if (settled) {
+          currentPosition.copy(targetPosition)
+          currentLook.copy(targetLook)
+          needsRender = false
+        }
+
         camera.position.copy(currentPosition)
         camera.lookAt(currentLook)
 
@@ -1058,7 +1067,7 @@ const [webglError, setWebglError] = useState(false)
         resize()
 
         renderFailed = false
-        animation?.refresh()
+        invalidate()
 
         console.info('ETE 007 gallery: WebGL context restored.')
       }
@@ -1076,7 +1085,7 @@ const [webglError, setWebglError] = useState(false)
       animation = startVisibleAnimation(
         mount,
         animate,
-        () => !contextLost && !renderFailed,
+        () => needsRender && !contextLost && !renderFailed,
         () => { lastFrameTime = 0; lastRenderTime = 0 },
       )
 

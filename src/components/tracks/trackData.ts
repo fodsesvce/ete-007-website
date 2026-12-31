@@ -29,7 +29,7 @@ const trackDefinitions: Track[] = [
   {
     id: 'accessibility',
     number: '01',
-    coverImage: '/images/tracks/track-01.webp',
+    coverImage: '/images/tracks/track-01-960.webp',
     title: 'Accessibility',
     shortTitle: 'ACCESSIBILITY',
     subtitle: 'INCLUSION / ACCESS',
@@ -44,7 +44,7 @@ const trackDefinitions: Track[] = [
   {
     id: 'fintech',
     number: '02',
-    coverImage: '/images/tracks/track-02.webp',
+    coverImage: '/images/tracks/track-02-960.webp',
     title: 'Fintech',
     shortTitle: 'FINTECH',
     subtitle: 'FINANCE / TECHNOLOGY',
@@ -59,7 +59,7 @@ const trackDefinitions: Track[] = [
   {
     id: 'edtech',
     number: '03',
-    coverImage: '/images/tracks/track-03.webp',
+    coverImage: '/images/tracks/track-03-960.webp',
     title: 'Edtech',
     shortTitle: 'EDTECH',
     subtitle: 'EDUCATION / TECHNOLOGY',
@@ -74,7 +74,7 @@ const trackDefinitions: Track[] = [
   {
     id: 'envitech',
     number: '04',
-    coverImage: '/images/tracks/track-04.webp',
+    coverImage: '/images/tracks/track-04-960.webp',
     title: 'Envitech',
     shortTitle: 'ENVITECH',
     subtitle: 'ENVIRONMENT / TECHNOLOGY',
@@ -89,7 +89,7 @@ const trackDefinitions: Track[] = [
   {
     id: 'infrastructure',
     number: '05',
-    coverImage: '/images/tracks/track-05.webp',
+    coverImage: '/images/tracks/track-05-960.webp',
     title: 'Infrastructure',
     shortTitle: 'INFRASTRUCTURE',
     subtitle: 'SYSTEMS / INFRASTRUCTURE',
@@ -104,7 +104,7 @@ const trackDefinitions: Track[] = [
   {
     id: 'logistics',
     number: '06',
-    coverImage: '/images/tracks/track-06.webp',
+    coverImage: '/images/tracks/track-06-960.webp',
     title: 'Logistics and Supply Chain',
     shortTitle: 'LOGISTICS',
     subtitle: 'LOGISTICS / SUPPLY CHAIN',
@@ -119,7 +119,7 @@ const trackDefinitions: Track[] = [
   {
     id: 'disaster-management',
     number: '07',
-    coverImage: '/images/tracks/track-07.webp',
+    coverImage: '/images/tracks/track-07-960.webp',
     title: 'Disaster Management and Crowd Controlling',
     shortTitle: 'DISASTER MANAGEMENT',
     subtitle: 'DISASTER / CROWD MANAGEMENT',
@@ -134,7 +134,7 @@ const trackDefinitions: Track[] = [
   {
     id: 'defence',
     number: '08',
-    coverImage: '/images/tracks/track-08.webp',
+    coverImage: '/images/tracks/track-08-960.webp',
     title: 'Defence',
     shortTitle: 'DEFENCE',
     subtitle: 'DEFENCE / TECHNOLOGY',
@@ -149,7 +149,7 @@ const trackDefinitions: Track[] = [
   {
     id: 'sporttech',
     number: '09',
-    coverImage: '/images/tracks/track-09.webp',
+    coverImage: '/images/tracks/track-09-960.webp',
     title: 'Sporttech',
     shortTitle: 'SPORTTECH',
     subtitle: 'SPORT / TECHNOLOGY',
@@ -164,7 +164,7 @@ const trackDefinitions: Track[] = [
   {
     id: 'open-track',
     number: '10',
-    coverImage: '/images/tracks/track-10.webp',
+    coverImage: '/images/tracks/track-10-960.webp',
     title: 'Open Track',
     shortTitle: 'OPEN TRACK',
     subtitle: 'OPEN / INNOVATION',

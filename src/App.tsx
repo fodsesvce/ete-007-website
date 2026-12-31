@@ -48,7 +48,7 @@ function DeferredGallery() {
         setReady(true)
         observer.disconnect()
       }
-    }, { rootMargin: '800px' })
+    }, { rootMargin: '0px' })
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
