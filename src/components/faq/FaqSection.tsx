@@ -10,8 +10,8 @@ const categories: Category[] = [
     { q: "Who evaluates the submissions and makes the final decisions?", a: "A panel of industry professionals, subject-matter experts, academicians and FODSE club officials will evaluate submissions, shortlist teams and determine the winners. The judges' decisions are final." },
   ] },
   { title: "Eligibility & Team Formation", tab: "Teams", questions: [
-    { q: "Who is eligible to participate in ETE 007?", a: "Engineering students from any recognised institution may participate, regardless of academic year. All team members must belong to the same institution; cross-college teams are not permitted." },
-    { q: "What are the team formation rules, and can I register or compete individually?", a: "Each team must have 4 to 6 members from the same institution. Individual participation is not permitted." },
+    { q: "Who is eligible to participate in ETE 007?", a: "All engineering students, irrespective of their academic year, from any recognized institution are eligible to participate. Students from different colleges are also allowed to form a team and compete together." },
+    { q: "What are the team formation rules, and can I register or compete individually?", a: "Each team must consist of a minimum of 4 and a maximum of 6 members. Individual participation is not permitted. Teams can consist of students from the same institution or different institutions." },
   ] },
   { title: "Rounds & Evaluation", tab: "Rounds", questions: [
     { q: "What should participants know about Round 1?", a: "Teams must submit a PowerPoint presentation explaining their proposed solution. Selected teams will be invited to present their ideas and approach to the evaluation panel during online screening, from 21 to 27 January 2027." },
