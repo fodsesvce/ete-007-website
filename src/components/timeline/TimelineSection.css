@@ -539,6 +539,19 @@
   text-align: center;
   font-size: 12px;
 }
+
+.timeline-load-error p { margin: 0; }
+
+.timeline-load-error button {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 1px solid #a98351;
+  border-radius: 4px;
+  background: #25140a;
+  color: #f2eadb;
+  cursor: pointer;
+}
 @media (prefers-reduced-motion: reduce) {
   .timeline-fade-image { animation-duration: 0s; }
 }

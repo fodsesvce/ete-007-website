@@ -15,6 +15,7 @@ export default function BookReadingView({
   onClose,
 }: BookReadingViewProps) {
   const [activeProblem, setActiveProblem] = useState(0)
+  const [cover, setCover] = useState<'responsive' | 'original' | 'unavailable'>('responsive')
 
   const problem = track.problems[activeProblem]
 
@@ -211,16 +212,25 @@ export default function BookReadingView({
               <span>CLASSIFIED FILE</span>
             </div>
 
-            <div className="ete-reading-book-frame">
+            {cover !== 'unavailable' && <div className="ete-reading-book-frame">
               <img
                 src={track.coverImage}
+                srcSet={cover === 'responsive'
+                  ? `${track.coverImage.replace('/tracks/', '/tracks/v1-640/')} 640w, ${track.coverImage} 1066w`
+                  : undefined}
+                sizes="370px"
                 alt={`${track.title} book cover`}
                 loading="lazy"
                 decoding="async"
                 className="ete-reading-book-cover"
                 draggable={false}
+                onError={(event) => {
+                  setCover(event.currentTarget.currentSrc.endsWith(track.coverImage) || cover === 'original'
+                    ? 'unavailable'
+                    : 'original')
+                }}
               />
-            </div>
+            </div>}
 
             <div className="ete-reading-book-caption">
               <span>ETE 007 / OPERATION: INNOVATION</span>

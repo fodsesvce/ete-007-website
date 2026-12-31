@@ -18,6 +18,7 @@ import RegistrationPage from './components/registration/RegistrationPage'
 import GalleryErrorBoundary from './components/gallery/GalleryErrorBoundary'
 import useBackgroundMusic from './components/music/useBackgroundMusic'
 import MusicToggle from './components/music/MusicToggle'
+import SectionRecovery from './components/SectionRecovery'
 
 
 import './App.css'
@@ -102,6 +103,7 @@ function MainSite({ openRegistration, onRegisterClick }: {
   onRegisterClick: (event: MouseEvent<HTMLAnchorElement>) => void
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [heroFailed, setHeroFailed] = useState(false)
   const music = useBackgroundMusic()
   // Store section navigation in browser history so Back retraces visited sections.
   useEffect(() => {
@@ -225,14 +227,17 @@ function MainSite({ openRegistration, onRegisterClick }: {
           )}
         </AnimatePresence>
 
-        <section className="landing" id="home" aria-labelledby="landing-title" style={{ position: 'relative' }}>
+        <section className={`landing${heroFailed ? ' landing-image-failed' : ''}`} id="home" aria-labelledby="landing-title" style={{ position: 'relative' }}>
           <div className="landing-artwork">
             <div className="landing-scene">
               <picture>
                 <source media="(max-width: 900px)" srcSet="/images/hero-mobile.webp" />
-                <img src="/images/hero-desktop.webp" alt="" className="landing-image" fetchPriority="high" />
+                <img src="/images/hero-desktop.webp" alt="" className="landing-image" fetchPriority="high"
+                  onLoad={() => setHeroFailed(false)} onError={() => setHeroFailed(true)} />
               </picture>
-              <button className="landing-artwork-button" type="button" aria-label="Explore the operation" onClick={() => scrollToSection('ABOUT')} />
+              <button className="landing-artwork-button" type="button" aria-label="Explore the operation" onClick={() => scrollToSection('ABOUT')}>
+                {heroFailed && 'Explore the operation'}
+              </button>
               <a className="landing-template-desktop" href="/templates/ETE-7.0.pdf" download="ETE-7.0.pdf">
                 <span>DOWNLOAD PPT TEMPLATE</span><ChevronRight size={16} aria-hidden="true" />
               </a>
@@ -250,7 +255,7 @@ function MainSite({ openRegistration, onRegisterClick }: {
             ABOUT — INTELLIGENCE HEADQUARTERS
         ========================================= */}
 
-        <AboutSection />
+        <SectionRecovery id="about" section="About"><AboutSection /></SectionRecovery>
 
         {/* =========================================
             REMAINING WEBSITE SECTIONS
@@ -259,11 +264,11 @@ function MainSite({ openRegistration, onRegisterClick }: {
         {navigation.slice(1).map((item, index) => {
 
           if (item === 'TIMELINE') {
-            return <TimelineSection key={item} />
+            return <SectionRecovery key={item} id="timeline" section="The timeline"><TimelineSection /></SectionRecovery>
           }
 
           if (item === 'TRACKS') {
-            return <TracksSection key={item} />
+            return <SectionRecovery key={item} id="tracks" section="The tracks"><TracksSection /></SectionRecovery>
           }
 
           if (item === 'GALLERY') {
@@ -271,11 +276,11 @@ function MainSite({ openRegistration, onRegisterClick }: {
           }
 
           if (item === 'CONTACT') {
-            return <ContactSection key={item} />
+            return <SectionRecovery key={item} id="contact" section="Contact"><ContactSection /></SectionRecovery>
           }
 
           if (item === 'FAQ') {
-            return <FaqSection key={item} />
+            return <SectionRecovery key={item} id="faq" section="The FAQ"><FaqSection /></SectionRecovery>
           }
 
           if (item === 'REGISTER') return null
