@@ -18,6 +18,7 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
   const [teamName, setTeamName] = useState('')
   const [busy, setBusy] = useState(false)
   const [stage, setStage] = useState<'preparing' | 'uploading' | 'confirming'>('preparing')
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null)
   const loadingRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!busy) return
@@ -50,6 +51,7 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
     if (!file.name.toLowerCase().endsWith('.pdf') || (file.type && file.type !== 'application/pdf')) { setMessage('The pitch deck must be a PDF file.'); return }
     if (file.size >= 10_000_000) { setMessage('The pitch deck must be less than 10 MB.'); return }
     inFlight.current = true
+    setUploadPercent(null)
     setStage('preparing')
     setBusy(true)
     try {
@@ -61,7 +63,7 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
       if (!response.ok) throw Error(result.error || 'Could not start upload.')
       setStage('uploading')
       await new Promise<void>((resolve, reject) => {
-        const upload = new tus.Upload(file, { endpoint: `${result.endpoint}/sign`, headers: { apikey: publicKey, 'x-signature': result.token }, metadata: { bucketName: 'abstracts', objectName: result.path, contentType: mime }, chunkSize: 6 * 1024 * 1024, retryDelays: [0, 3000, 5000, 10000], uploadDataDuringCreation: true, removeFingerprintOnSuccess: true, storeFingerprintForResuming: false, onError: reject, onSuccess: () => resolve() })
+        const upload = new tus.Upload(file, { endpoint: `${result.endpoint}/sign`, headers: { apikey: publicKey, 'x-signature': result.token }, metadata: { bucketName: 'abstracts', objectName: result.path, contentType: mime }, chunkSize: 6 * 1024 * 1024, retryDelays: [0, 3000, 5000, 10000], uploadDataDuringCreation: true, removeFingerprintOnSuccess: true, storeFingerprintForResuming: false, onProgress: (sent, total) => { if (total > 0) setUploadPercent(Math.max(0, Math.min(100, Math.floor(sent / total * 100)))) }, onError: reject, onSuccess: () => resolve() })
         upload.start()
       })
       // Retrying the same intent uses the same registration ID, so an
@@ -129,6 +131,21 @@ export default function RegistrationPage({ onHomeClick }: { onHomeClick: (event:
           <p id="reg-loading-detail" role="status" aria-live="polite">
             {stage === 'preparing' ? 'Preparing your submission…' : stage === 'uploading' ? 'Uploading your pitch deck…' : 'Confirming your registration…'}
           </p>
+          <div className="reg-loading-progress-wrap">
+            {stage === 'uploading' && uploadPercent !== null ? (
+              <>
+                <div className="reg-loading-progress-label"><span>Pitch deck upload</span><span>{uploadPercent}%</span></div>
+                <div className="reg-loading-progress" role="progressbar" aria-label="Pitch deck upload" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadPercent}>
+                  <span className="reg-loading-progress-fill" style={{ width: `${uploadPercent}%` }} />
+                </div>
+                {uploadPercent === 100 && <p className="reg-loading-upload-sent">Upload sent. Waiting for storage to respond…</p>}
+              </>
+            ) : (
+              <div className="reg-loading-progress reg-loading-progress-indeterminate" role="progressbar" aria-label={stage === 'confirming' ? 'Confirming registration' : 'Preparing submission'}>
+                <span className="reg-loading-progress-fill" />
+              </div>
+            )}
+          </div>
           <p className="reg-loading-note">Please keep this page open until confirmation appears.</p>
         </div>
       )}

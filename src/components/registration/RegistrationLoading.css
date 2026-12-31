@@ -21,3 +21,13 @@
 .reg-loading-orbit span { width: 52px; height: 52px; border: 2px solid rgba(197,164,93,.22); border-top-color: #e2c383; border-radius: 50%; animation: reg-loading-spin 1s linear infinite; }
 @keyframes reg-loading-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .reg-loading-orbit span { animation: none; } }
+
+/* Upload progress: the percentage refers to file transfer, not confirmation. */
+.reg-loading-progress-wrap { width: min(100%, 340px); }
+.reg-loading-progress-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #d8c39c; font: 11px 'IBM Plex Mono', monospace; }
+.reg-loading-progress { height: 9px; overflow: hidden; border: 1px solid rgba(197,164,93,.6); background: rgba(0,0,0,.35); }
+.reg-loading-progress-fill { display: block; height: 100%; background: linear-gradient(90deg,#9b713b,#e4c785); transition: width .2s ease; }
+.reg-loading-progress-indeterminate .reg-loading-progress-fill { width: 35%; animation: reg-progress-slide 1.3s ease-in-out infinite alternate; }
+.reg-loading-upload-sent { margin-top: 8px !important; color: #aaa397; font-size: 12px; }
+@keyframes reg-progress-slide { from { transform: translateX(0); } to { transform: translateX(185%); } }
+@media (prefers-reduced-motion: reduce) { .reg-loading-progress-fill { transition: none; } .reg-loading-progress-indeterminate .reg-loading-progress-fill { animation: none; } }
